@@ -1,7 +1,7 @@
 {
-  "name": "Sprint Setup",
-  "short_name": "Sprint Setup",
-  "description": "Setup sheets, motor and car maintenance for sprint car teams. Works offline.",
+  "name": "Dirt Notes",
+  "short_name": "Dirt Notes",
+  "description": "Sprint car setup sheets, motor and car maintenance. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

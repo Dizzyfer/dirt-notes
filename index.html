@@ -16,12 +16,12 @@
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sprint Setup">
+<meta name="apple-mobile-web-app-title" content="Dirt Notes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Sprint Setup</title>
+<title>Dirt Notes</title>
 <style>
 /* Livery world: white bodywork, quiet greys, one team accent.
    The loud bits (number, wordmark, stripes) live in the header only.
@@ -294,11 +294,11 @@ main{display:block}
 
 <script>
 /* =========================================================
-   Sprint Setup: setup sheets, motor and car maintenance for any sprint car team. Number, team name and colours come from Settings.
+   Dirt Notes: sprint car setup sheets, motor and car maintenance for any team. Number, team name and colours come from Settings.
    Single file, works offline. Data lives in this browser's
    localStorage. Backup = JSON file.
    ========================================================= */
-const CONFIG = {"id": "sprint-setup", "name": "Sprint Setup", "settings": true, "keys": {"sheets": "ssu.sheets.v1", "car": "ssu.car.v1", "settings": "ssu.settings.v1", "mode": "ssu.mode"}, "others": {"kfm-setup": "KF Motorsports"}};
+const CONFIG = {"id": "sprint-setup", "name": "Dirt Notes", "settings": true, "keys": {"sheets": "ssu.sheets.v1", "car": "ssu.car.v1", "settings": "ssu.settings.v1", "mode": "ssu.mode"}, "others": {"kfm-setup": "KF Motorsports"}};
 const APP_NAME = CONFIG.name;
 const HAS_SETTINGS = !!CONFIG.settings;
 // own storage names: other apps live at the same web address

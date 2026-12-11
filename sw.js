@@ -1,7 +1,7 @@
 // Offline support. Serves the app from cache so it opens with no signal,
 // and quietly fetches a fresh copy in the background when there is signal.
 // Bump CACHE when shipping a new version so old files get cleared.
-const CACHE = 'ssu-v5';
+const CACHE = 'ssu-v6';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',

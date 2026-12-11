@@ -1,4 +1,4 @@
-# Sprint Setup
+# Dirt Notes
 
 Setup sheets, motor maintenance records and a car maintenance tracker for sprint car teams, as a phone app that works offline in the pits.
 
