@@ -223,6 +223,25 @@ select.cell:valid,input.cell:not(:placeholder-shown){background:var(--card);bord
 .sw.on::after{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .sw-own{display:flex;align-items:center;justify-content:center;background:var(--raised);color:var(--t2)}
 .sw-own input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+/* export */
+.exp{flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 10px;border:1px solid var(--line-2);border-radius:8px;
+  background:var(--card);font-size:14px;font-weight:500;color:var(--t1);transition:background-color .15s var(--ease)}
+.exp svg{width:16px;height:16px;color:var(--ac-text)}
+.exp:active{background:var(--raised)}
+.sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.36);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s var(--ease)}
+.sheet{width:100%;max-width:680px;background:var(--card);border-radius:16px 16px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));
+  animation:sheetUp .25s var(--ease)}
+.sheet h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.sheet .note{margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin-bottom:8px;border:1px solid var(--line-2);border-radius:12px;
+  background:var(--card);transition:background-color .15s var(--ease)}
+.opt:active{background:var(--raised)}
+.opt svg{width:22px;height:22px;color:var(--ac-text)}
+.opt span{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--t3)}
+.opt b{font-size:15px;font-weight:600;color:var(--t1)}
+.sheet .btn.wide{margin-top:4px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -241,6 +260,9 @@ const ICON = {
   right: '<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
   plus:  '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
   check: '<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  download: '<svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
+  file:  '<svg class="i" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg>',
+  grid:  '<svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>',
   gear:  '<svg class="i" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
   image: '<svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>',
 };
@@ -493,13 +515,16 @@ function shell(s, chips, body) {
     <div class="top">
       <div class="bar"><button class="back" id="back">${ICON.left}${K.tab}</button>
         <div class="title" id="ttl">${esc(sheetName(s))}</div>
-        <div class="saved${storageOK ? '' : ' bad'}" id="sv">${storageOK ? 'Saved' : 'Not saving'}</div></div>
+        <div class="saved${storageOK ? '' : ' bad'}" id="sv">${storageOK ? 'Saved' : 'Not saving'}</div>
+        ${kindOf(s) === 'setup' ? `<button class="exp" id="exp">${ICON.download}Export</button>` : ''}</div>
       <nav class="chips">${chips.map(([id, l]) => `<a href="#" data-to="${id}">${l}</a>`).join('')}</nav>
     </div>
     ${body}
     <div class="foot"><button class="btn del" id="del">Delete this ${K.noun}</button></div>`;
 
   CUR = s; lastOpened = s.id;
+  const ex = app.querySelector('#exp');
+  if (ex) ex.onclick = () => openExport(s);
   const home = '#list=' + kindOf(s);
   app.querySelector('#back').onclick = () => { flush(); location.hash = home; };
   app.querySelectorAll('.chips a').forEach(a => a.onclick = e => {
@@ -919,6 +944,328 @@ function renderSettings() {
     img.src = url;
   };
   window.scrollTo(0, 0);
+}
+
+const APP_TITLE = APP_NAME;
+const exportBrand = () => ({ number: SET.number || '00', team: SET.saved && SET.team ? SET.team : 'Your team', c1: SET.c1, c2: SET.c2 });
+
+/* =========================================================
+   Export a setup sheet as PDF or Excel. Built on the phone,
+   no internet, nothing sent anywhere but the file itself.
+   ========================================================= */
+const HELV = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const HELVB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+// PDF base fonts speak WinAnsi: keep ASCII, Latin-1 as octal, swap the usual typographic suspects
+function pdfStr(t) {
+  return String(t ?? '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+    .replace(/[–—−]/g, '-').replace(/…/g, '...')
+    .replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
+}
+function textW(t, size, bold) {
+  const a = bold ? HELVB : HELV; let w = 0;
+  for (const ch of pdfStr(t)) { const c = ch.charCodeAt(0); w += c >= 32 && c <= 126 ? a[c - 32] : 556; }
+  return w * size / 1000;
+}
+function pdfLit(t) {
+  return '(' + pdfStr(t).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')
+    .replace(/[\xa0-\xff]/g, ch => '\\' + ch.charCodeAt(0).toString(8)) + ')';
+}
+function wrapText(t, maxW, size, bold) {
+  const out = [];
+  String(t ?? '').split(/\r?\n/).forEach(par => {
+    let line = '';
+    par.split(/\s+/).filter(Boolean).forEach(word => {
+      while (textW(word, size, bold) > maxW && word.length > 1) {          // break very long words
+        let i = word.length; while (i > 1 && textW(word.slice(0, i), size, bold) > maxW) i--;
+        if (line) { out.push(line); line = ''; }
+        out.push(word.slice(0, i)); word = word.slice(i);
+      }
+      const test = line ? line + ' ' + word : word;
+      if (textW(test, size, bold) <= maxW) line = test; else { if (line) out.push(line); line = word; }
+    });
+    out.push(line);
+  });
+  while (out.length > 1 && out[out.length - 1] === '') out.pop();
+  return out.length ? out : [''];
+}
+
+function setupExportData(s) {
+  const get = (k, i) => ((s.v[k] || [])[i] || '');
+  const sections = SECTIONS.map(sec => {
+    const rows = [];
+    sec.rows.forEach(r => {
+      if (r.cols) r.cols.forEach(c => rows.push([c.l, ...[0, 1, 2, 3].map(i => get(sec.id + '.' + c.k, i))]));
+      else rows.push([r.l, ...[0, 1, 2, 3].map(i => get(sec.id + '.' + r.k, i))]);
+    });
+    return { id: sec.id, title: sec.name, rows };
+  });
+  return {
+    head: [['Event', s.event], ['Date', s.date ? dmy(s.date) : ''], ['Track', s.track],
+           ['Chassis', s.chassis], ['Motor', s.motor], ['Headers', s.headers]],
+    sections, notes: s.notes || '',
+  };
+}
+function exportName(s, ext) {
+  const base = [s.date, s.track, s.event].map(x => (x || '').trim()).filter(Boolean).join(' ') || 'Setup sheet';
+  return base.replace(/[^\p{L}\p{N} ._-]+/gu, '').replace(/\s+/g, ' ').trim().slice(0, 80) + '.' + ext;
+}
+const rgbPdf = hex => hex2rgbE(hex).map(v => (v / 255).toFixed(3)).join(' ');
+function hex2rgbE(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+
+/* ---------- PDF ---------- */
+function buildPdf(s) {
+  const D = setupExportData(s), B = exportBrand();
+  const PW = 595.28, PH = 841.89, M = 32, W = PW - 2 * M, BOT = PH - M - 14;
+  const pages = []; let ops = []; let y = M;
+  const Y = v => (PH - v).toFixed(2);
+  const fill = hex => ops.push(rgbPdf(hex) + ' rg');
+  const rect = (x, yy, w, h, hex) => { fill(hex); ops.push(`${x.toFixed(2)} ${Y(yy + h)} ${w.toFixed(2)} ${h.toFixed(2)} re f`); };
+  const box = (x, yy, w, h, hex, lw = 0.6) => ops.push(`${rgbPdf(hex)} RG ${lw} w ${x.toFixed(2)} ${Y(yy + h)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);
+  const hline = (x1, x2, yy, hex, lw = 0.5) => ops.push(`${rgbPdf(hex)} RG ${lw} w ${x1.toFixed(2)} ${Y(yy)} m ${x2.toFixed(2)} ${Y(yy)} l S`);
+  const text = (x, yy, size, font, str, hex = '#171717') =>
+    ops.push(`BT /${font} ${size} Tf ${rgbPdf(hex)} rg ${x.toFixed(2)} ${Y(yy)} Td ${pdfLit(str)} Tj ET`);
+  const textC = (cx, yy, size, font, str, hex) => text(cx - textW(str, size, font !== 'F1') / 2, yy, size, font, str, hex);
+  const para = (x, yy, size, font, lines, hex, lh) => lines.forEach((l, i) => text(x, yy + i * lh, size, font, l, hex));
+  const newPage = () => { pages.push(ops.join('\n')); ops = []; y = M; footer(); };
+  const footer = () => text(M, PH - M + 8, 7, 'F1', 'Exported ' + dmy(todayISO()) + '  ·  ' + B.team + ' #' + B.number, '#8a8a8a');
+  footer();
+
+  // header: number, team, stripes
+  const num = String(B.number || '');
+  text(M + 2, y + 27, 30, 'F3', num, '#171717');                 // hard shadow
+  ops.push(`BT /F3 30 Tf 2 Tr 1.6 w 1 1 1 rg 0.09 0.09 0.09 RG ${M.toFixed(2)} ${Y(y + 25)} Td ${pdfLit(num)} Tj ET 0 Tr`);
+  const nx = M + textW(num, 30, true) + 14;
+  text(nx, y + 13, 15, 'F3', String(B.team || '').toUpperCase());
+  text(nx, y + 27, 9.5, 'F1', 'Setup sheet', '#737373');
+  const sk = 7, st = (x0, yy, w, h, hex) => { fill(hex); ops.push(`${(x0 + sk).toFixed(2)} ${Y(yy)} m ${(x0 + w + sk).toFixed(2)} ${Y(yy)} l ${(x0 + w).toFixed(2)} ${Y(yy + h)} l ${x0.toFixed(2)} ${Y(yy + h)} l h f`); };
+  st(PW - M - 86, y + 4, 70, 9, B.c1); st(PW - M - 96, y + 19, 82, 9, B.c2);
+  y += 42;
+
+  // event details, three across
+  const cw = W / 3;
+  D.head.forEach(([l, v], i) => {
+    const cx = M + (i % 3) * cw, cy = y + Math.floor(i / 3) * 26;
+    text(cx, cy + 8, 7, 'F1', l, '#737373');
+    text(cx, cy + 20, 10, 'F2', wrapText(v || '-', cw - 8, 10, true)[0], v ? '#171717' : '#b0b0b0');
+  });
+  y += 52;
+  hline(M, M + W, y, '#d4d4d8', 0.8); y += 10;
+
+  // tables
+  const FS = 8.5, LH = 10, LW = 68;
+  function measure(rows, colW, centre) {
+    return rows.map(r => {
+      const label = wrapText(r[0], colW[0] - 8, 8, true);
+      const cells = r.slice(1).map((v, i) => wrapText(v, colW[i + 1] - 8, FS, false));
+      const n = Math.max(label.length, ...cells.map(c => c.length));
+      return { label, cells, h: Math.max(12.5, n * LH + 3) };
+    });
+  }
+  const gridH = (rows, colW) => 30 + measure(rows, colW).reduce((a, r) => a + r.h, 0);
+  function drawGrid(x, yy, title, heads, rows, colW, centre = true) {
+    const w = colW.reduce((a, b) => a + b, 0), mr = measure(rows, colW), xs = colW.map((_, i) => x + colW.slice(0, i).reduce((a, b) => a + b, 0));
+    rect(x, yy, 4, 11, B.c1);
+    text(x + 9, yy + 9.5, 10, 'F2', title);
+    let ty = yy + 16;
+    rect(x, ty, w, 14, '#f4f4f5');
+    heads.forEach((h, i) => { if (!h) return; centre ? textC(xs[i] + colW[i] / 2, ty + 10, 7.5, 'F2', h, '#525252') : text(xs[i] + 4, ty + 10, 7.5, 'F2', h, '#525252'); });
+    ty += 14;
+    mr.forEach((r, ri) => {
+      if (ri) hline(x, x + w, ty, '#e4e4e7');
+      para(x + 4, ty + 9, 8, 'F2', r.label, '#171717', LH);
+      r.cells.forEach((lines, ci) => {
+        const cx = xs[ci + 1], cwid = colW[ci + 1], left = !centre || lines.length > 1 || textW(lines[0], FS, false) > cwid - 8;
+        lines.forEach((l, li) => left ? text(cx + 4, ty + 9 + li * LH, FS, 'F1', l)
+                                      : textC(cx + cwid / 2, ty + 9 + li * LH, FS, 'F1', l));
+      });
+      ty += r.h;
+    });
+    box(x, yy + 16, w, ty - yy - 16, '#d4d4d8');
+    xs.slice(1).forEach(cx => ops.push(`${rgbPdf('#e4e4e7')} RG 0.5 w ${cx.toFixed(2)} ${Y(yy + 16)} m ${cx.toFixed(2)} ${Y(ty)} l S`));
+    return ty;
+  }
+  const byId = Object.fromEntries(D.sections.map(x => [x.id, x]));
+  const GAP = 14, half = (W - GAP) / 2, sw = (half - LW) / 4, HCOLS = [LW, sw, sw, sw, sw], HEADS = ['', ...SESS];
+  [['lf', 'rf'], ['lr', 'rr'], ['gen', 'mot']].forEach(([a, b]) => {
+    const h = Math.max(gridH(byId[a].rows, HCOLS), gridH(byId[b].rows, HCOLS));
+    if (y + h > BOT) newPage();
+    const e1 = drawGrid(M, y, byId[a].title, HEADS, byId[a].rows, HCOLS);
+    const e2 = drawGrid(M + half + GAP, y, byId[b].title, HEADS, byId[b].rows, HCOLS);
+    y = Math.max(e1, e2) + 10;
+  });
+
+  // track dropdowns beside the notes
+  const isText = r => r[0] === 'Handling' || r[0] === 'Comments';
+  const surf = byId.trk.rows.filter(r => !isText(r));
+  const nl = wrapText(D.notes || '-', half - 16, 9, false), notesH = 16 + nl.length * 12 + 12;
+  if (y + Math.max(gridH(surf, HCOLS), notesH) > BOT) newPage();
+  const e1 = drawGrid(M, y, byId.trk.title, HEADS, surf, HCOLS);
+  const nx2 = M + half + GAP;
+  rect(nx2, y, 4, 11, B.c1); text(nx2 + 9, y + 9.5, 10, 'F2', 'Notes');
+  box(nx2, y + 16, half, nl.length * 12 + 12, '#d4d4d8');
+  para(nx2 + 8, y + 30, 9, 'F1', nl, D.notes ? '#171717' : '#b0b0b0', 12);
+  y = Math.max(e1, y + notesH) + 10;
+
+  // handling and comments get the full width, one row per session
+  const hand = byId.trk.rows.find(r => r[0] === 'Handling'), com = byId.trk.rows.find(r => r[0] === 'Comments');
+  const tRows = SESS.map((x, i) => [x, hand[i + 1], com[i + 1]]);
+  if (tRows.some(r => r[1] || r[2])) {
+    const TC = [LW, 170, W - LW - 170];
+    if (y + gridH(tRows, TC) > BOT) newPage();
+    y = drawGrid(M, y, 'Handling and comments', ['', 'Handling', 'Comments'], tRows, TC, false) + 12;
+  }
+  pages.push(ops.join('\n'));
+
+  // assemble the file
+  const objs = [];
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  const font = (base) => `<< /Type /Font /Subtype /Type1 /BaseFont /${base} /Encoding /WinAnsiEncoding >>`;
+  objs[3] = font('Helvetica'); objs[4] = font('Helvetica-Bold'); objs[5] = font('Helvetica-BoldOblique');
+  const kids = [];
+  pages.forEach((content, i) => {
+    const po = 6 + i * 2, co = po + 1; kids.push(po + ' 0 R');
+    objs[po] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${co} 0 R >>`;
+    objs[co] = `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  });
+  objs[2] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
+  let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'; const offs = [];
+  for (let i = 1; i < objs.length; i++) { offs[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+  const xref = out.length;
+  out += `xref\n0 ${objs.length}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+  out += `trailer\n<< /Size ${objs.length} /Root 1 0 R /Info << /Title ${pdfLit(exportName(s, 'pdf').slice(0, -4))} /Producer (${APP_TITLE}) >> >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes = new Uint8Array(out.length);
+  for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 0xff;
+  return new Blob([bytes], { type: 'application/pdf' });
+}
+
+/* ---------- Excel (.xlsx): a few XML files in a zip ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zipStore(files) {                       // files: [[name, string]] stored uncompressed
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const d = new Date(), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5);
+  files.forEach(([name, str]) => {
+    const nb = enc.encode(name), data = enc.encode(str), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, tm, 2], [12, dt, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, nb.length, 2], [28, 0, 2]]
+      .forEach(([o, v, n]) => n === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+    parts.push(new Uint8Array(h.buffer), nb, data);
+    const c = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, tm, 2], [14, dt, 2], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, nb.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]]
+      .forEach(([o, v, n]) => n === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
+    cen.push(new Uint8Array(c.buffer), nb);
+    off += 30 + nb.length + data.length;
+  });
+  const cenSize = cen.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, cenSize, 4], [16, off, 4], [20, 0, 2]]
+    .forEach(([o, v, n]) => n === 4 ? e.setUint32(o, v, true) : e.setUint16(o, v, true));
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xEsc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+function buildXlsx(s) {
+  const D = setupExportData(s), B = exportBrand(), rows = [], merges = [];
+  // styles: 0 plain, 1 bold label, 2 title, 3 section, 4 column head, 5 centred value, 6 wrapped text, 7 subtitle
+  const add = cells => rows.push(cells);
+  add([[`${B.team}  #${B.number}`, 2]]); merges.push('A1:E1');
+  add([['Setup sheet', 7]]);
+  add([]);
+  D.head.forEach(([l, v]) => add([[l, 1], [v || '', 0]]));
+  D.sections.forEach(sec => {
+    add([]);
+    add([[sec.title, 3], ['', 3], ['', 3], ['', 3], ['', 3]]);
+    add([['', 4], ...SESS.map(h => [h, 4])]);
+    sec.rows.forEach(r => add([[r[0], 1], ...r.slice(1).map(v => [v, 5])]));
+  });
+  add([]);
+  add([['Notes', 3], ['', 3], ['', 3], ['', 3], ['', 3]]);
+  add([[D.notes || '', 6]]); merges.push(`A${rows.length}:E${rows.length}`);
+  const col = i => 'ABCDE'[i];
+  const isNum = v => /^[+-]?\d+(\.\d+)?$/.test(String(v).trim());
+  const sheet = rows.map((cells, ri) => {
+    const r = ri + 1;
+    const ht = cells.length && cells[0][1] === 6 && D.notes ? ` ht="${Math.min(400, 15 * Math.max(2, D.notes.split('\n').length + Math.ceil(D.notes.length / 90)))}" customHeight="1"` : '';
+    return `<row r="${r}"${ht}>` + cells.map(([v, st], ci) => {
+      const ref = col(ci) + r;
+      if (v === '' || v == null) return `<c r="${ref}" s="${st}"/>`;
+      if (isNum(v) && st === 5) return `<c r="${ref}" s="${String(v).trim()[0] !== '+' ? 5 : /\./.test(v) ? 9 : 8}"><v>${Number(v)}</v></c>`;   // +3 stays a number, shown as +3
+      return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xEsc(v)}</t></is></c>`;
+    }).join('') + '</row>';
+  }).join('');
+  const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>
+<cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="5" width="16" customWidth="1"/></cols>
+<sheetData>${sheet}</sheetData><mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>
+<pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait"/></worksheet>`;
+  const c1 = B.c1.replace('#', '').toUpperCase();
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="2"><numFmt numFmtId="164" formatCode="+0;-0;0"/><numFmt numFmtId="165" formatCode="+0.0#;-0.0#;0"/></numFmts>
+<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><i/><sz val="16"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font><font><sz val="10"/><color rgb="FF737373"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4F4F5"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="medium"><color rgb="FF${c1}"/></bottom><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFE4E4E7"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="10">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>
+</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  return zipStore([
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Setup" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', styles],
+    ['xl/worksheets/sheet1.xml', sheetXml],
+  ]);
+}
+
+/* ---------- hand the file over ---------- */
+async function deliverFile(blob, name) {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios && window.File && navigator.canShare) {          // iPhone home-screen apps can't download, the share sheet can save it
+    const file = new File([blob], name, { type: blob.type });
+    if (navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: name }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Downloaded ' + name);
+}
+function openExport(s) {
+  document.querySelector('.sheet-bg')?.remove();
+  const bg = document.createElement('div');
+  bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Export setup">
+    <h3>Export setup</h3><p class="note">${esc(sheetName(s))}</p>
+    <button class="opt" data-fmt="pdf">${ICON.file}<span><b>PDF</b>Laid out like the paper sheet, ready to print or send</span></button>
+    <button class="opt" data-fmt="xlsx">${ICON.grid}<span><b>Excel</b>Spreadsheet with the numbers as numbers</span></button>
+    <button class="btn sec wide" data-fmt="">Cancel</button></div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.onclick = e => { if (e.target === bg) close(); };
+  bg.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => {
+    const f = b.dataset.fmt; close(); if (!f) return;
+    flush();
+    try { deliverFile(f === 'pdf' ? buildPdf(s) : buildXlsx(s), exportName(s, f)); }
+    catch (e) { toast('Export failed: ' + e.message); }
+  });
+  bg.querySelector('.opt').focus();
 }
 
 /* ---------- backup / restore ---------- */
