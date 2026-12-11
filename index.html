@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sprint Setup">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Sprint Setup</title>
+<style>
+/* Livery world: white bodywork, quiet greys, one orange accent.
+   The loud bits (number, wordmark, stripes) live in the header only.
+   Team colours arrive at runtime from Settings. */
+:root{
+  --bg:#fafafa; --card:#fff; --raised:#f4f4f5;
+  --line:rgba(23,23,23,.08); --line-2:rgba(23,23,23,.16);
+  --t1:#171717; --t2:#525252; --t3:#737373; --ph:#a3a3a3;
+  --ac:#d63d06; --ac-press:#c23500; --on-ac:#fff;  /* button fill + its text */
+  --ac-text:#d63d06;                            /* accent used as text/outline on white */
+  --st1:#ff4f12; --st2:#1f8be8;                 /* team stripes */
+  --neg:#dc2626;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t1);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:680px;margin:0 auto;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+
+/* ---------- header: the livery lockup ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top)}
+.brand{position:relative;overflow:hidden;height:64px;display:flex;align-items:center;padding:0 8px 0 16px;gap:12px}
+.brand .stripes{position:relative;flex:none;align-self:stretch;width:72px;pointer-events:none}
+.brand .stripes i{position:absolute;height:12px;transform:skewX(-32deg)}
+.brand .stripes .s1{background:var(--st1);top:16px;right:12px;width:52px}
+.brand .stripes .s2{background:var(--st2);top:36px;right:4px;width:60px}
+.num{font-weight:900;font-style:italic;font-size:32px;line-height:1;color:#fff;letter-spacing:-1px;
+  -webkit-text-stroke:5px var(--t1);paint-order:stroke fill;text-shadow:3px 3px 0 var(--t1)}
+.bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.1;z-index:1}
+.bt b{font-weight:900;font-style:italic;font-size:18px;letter-spacing:.2px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt span{font-weight:400;font-size:13px;color:var(--t3)}
+
+.bar{display:flex;align-items:center;gap:8px;height:52px;padding:0 16px 0 8px}
+.back{display:flex;align-items:center;gap:4px;border:0;background:none;height:40px;padding:0 8px;border-radius:8px;
+  font-size:15px;font-weight:500;color:var(--t1);transition:background-color .15s var(--ease)}
+.back svg{color:var(--t3)}
+.back:active{background:var(--raised)}
+.title{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved{font-size:12px;color:var(--t3);white-space:nowrap}
+.saved.bad{color:var(--neg);font-weight:500}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;display:flex;align-items:center;height:32px;padding:0 12px;border-radius:8px;
+  text-decoration:none;color:var(--t2);background:var(--raised);font-size:13px;font-weight:500;
+  transition:background-color .15s var(--ease),color .15s var(--ease)}
+.chips a:active{background:#e8e8ea;color:var(--t1)}
+
+/* tabs: signature stripe pair marks the active one */
+.tabs{display:flex;margin:0 16px 12px;background:var(--raised);border-radius:12px;padding:4px}
+.tabs button{position:relative;flex:1;border:0;background:none;height:40px;border-radius:8px;
+  font-size:15px;font-weight:500;color:var(--t3);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.tabs button.on{background:var(--card);color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tabs button.on::before,.tabs button.on::after{content:"";position:absolute;bottom:4px;height:3px;width:12px;transform:skewX(-32deg)}
+.tabs button.on::before{background:var(--st1);left:calc(50% - 13px)}
+.tabs button.on::after{background:var(--st2);left:calc(50% + 1px)}
+
+/* ---------- list view ---------- */
+.actions{padding:16px 16px 8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;height:44px;padding:0 16px;
+  font-size:15px;font-weight:500;transition:background-color .15s var(--ease),transform .15s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.pri{width:100%;height:48px;background:var(--ac);color:var(--on-ac);font-size:16px;font-weight:600}
+.btn.pri:active{background:var(--ac-press)}
+.btn.sec{flex:1;background:var(--card);border:1px solid var(--line-2);color:var(--t1)}
+.btn.sec:active{background:var(--raised)}
+.btn.del{width:100%;height:48px;background:var(--card);color:var(--neg);border:1px solid var(--line-2)}
+.tools{display:flex;gap:8px;padding:0 16px}
+.hint{padding:8px 16px 12px;font-size:13px;line-height:20px;color:var(--t3)}
+.list{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  text-align:left;width:100%;padding:12px 12px 12px 16px;transition:background-color .15s var(--ease),transform .15s var(--ease)}
+.item:active{background:var(--raised);transform:scale(.99)}
+.item .body{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.item .d{font-size:13px;color:var(--t2)}
+.item .n{font-weight:600;font-size:16px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .m{font-size:13px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .m:empty{display:none}
+.item svg{color:var(--ph)}
+.empty{text-align:center;color:var(--t3);padding:48px 24px;font-size:15px}
+.warn{margin:12px 16px 0;padding:12px 16px;border-radius:10px;background:#fef2f2;border:1px solid rgba(220,38,38,.2);
+  color:#991b1b;font-size:13px;line-height:20px}
+
+/* ---------- editor ---------- */
+.card{background:var(--card);margin:12px 8px;border:1px solid var(--line);border-radius:16px;overflow:hidden;scroll-margin-top:136px}
+.card h2{margin:0;display:flex;align-items:center;height:48px;padding:0 16px;font-size:16px;font-weight:600;
+  border-bottom:1px solid var(--line)}
+.card .in{padding:12px 8px 8px}
+.card .in.pad{padding:12px}
+
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.hgrid .full{grid-column:1/-1}
+.lab{display:block;font-size:13px;line-height:16px;color:var(--t2);margin-bottom:4px}
+.tx{width:100%;height:48px;border:1px solid transparent;border-radius:8px;background:var(--raised);
+  font-size:16px;padding:0 12px;color:var(--t1);font-family:inherit;
+  transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+textarea.tx{height:auto;min-height:96px;padding:12px;resize:vertical;line-height:22px}
+.tx:not(:placeholder-shown),.tx[type=date]{background:var(--card);border-color:var(--line-2)}
+.tx:focus,.cell:focus{outline:2px solid var(--ac-text);outline-offset:-1px;background:var(--card)}
+
+.row{display:grid;grid-template-columns:60px repeat(4,minmax(0,1fr));gap:4px;align-items:center;padding:2px 0}
+.row.head{padding:0 0 4px}
+.row.head div,.mrow.head div{font-size:12px;line-height:16px;font-weight:500;text-align:center;color:var(--t3)}
+.rl{font-size:13px;line-height:16px;font-weight:500;color:var(--t1)}
+.cell{width:100%;height:44px;border:1px solid transparent;border-radius:8px;background:var(--raised);
+  font-size:16px;font-weight:600;color:var(--t1);text-align:center;text-align-last:center;padding:0;
+  -webkit-appearance:none;appearance:none;font-family:inherit;font-variant-numeric:tabular-nums;
+  transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+select.cell:invalid{color:var(--ph);font-weight:400;background-image:var(--chev);background-repeat:no-repeat;background-position:center;background-size:16px}
+.cell::placeholder,.tx::placeholder{color:var(--ph);font-weight:400;opacity:1}
+select.cell:valid,input.cell:not(:placeholder-shown){background:var(--card);border-color:var(--line-2)}
+
+.long{padding:12px 4px 4px;border-top:1px solid var(--line)}
+.long:first-of-type{border-top:0;padding-top:0}
+.long .rl{margin-bottom:8px}
+.lr{display:grid;grid-template-columns:56px 1fr;gap:8px;align-items:center;margin-bottom:4px}
+.lr span{font-size:12px;font-weight:500;color:var(--t3);text-align:center}
+.lr .tx{height:44px}
+.lr textarea.tx{min-height:64px}
+.sub{height:1px;background:var(--line);margin:8px 0 12px}
+.foot{padding:12px 16px 24px}
+
+/* motor tables */
+.mrow{display:grid;gap:4px;align-items:center;padding:2px 0}
+.mrow.head{padding:0 0 4px}
+.cyl{height:44px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;color:var(--t2)}
+.cell.l{text-align:left;text-align-last:left;padding:0 12px;font-weight:500}
+/* car tracker */
+.card h2 .h2m{margin-left:auto;font-size:13px;font-weight:400;color:var(--t3)}
+.card h2 .h2m.hot{color:var(--ac-text);font-weight:600}
+.note{margin:0 0 12px;font-size:13px;line-height:20px;color:var(--t2)}
+.ivs{margin-top:8px}
+.iv{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.iv:first-child{border-top:0}
+.iv-main{flex:1;min-width:0}
+.iv-name{font-size:15px;font-weight:500}
+.iv-st{font-size:13px;color:var(--t3);margin-top:2px}
+.iv.due .iv-st{color:var(--ac-text);font-weight:600}
+.boxes{display:grid;gap:4px;margin-top:8px;max-width:240px}
+.boxes i{height:8px;border-radius:2px;background:var(--raised);border:1px solid var(--line)}
+.boxes i.on{background:var(--t2);border-color:transparent}
+.iv.due .boxes i.on{background:var(--ac)}
+.btn.sm{flex:none;height:36px;padding:0 12px;font-size:14px;border-radius:8px}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.wide{width:100%;margin-top:12px}
+.chks{display:flex;flex-direction:column}
+.chk{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 0;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.chk:first-child{border-top:0}
+.chk input{position:absolute;opacity:0;pointer-events:none}
+.chk .box{flex:none;width:24px;height:24px;border-radius:6px;border:1.5px solid var(--line-2);background:var(--card);
+  display:flex;align-items:center;justify-content:center;color:var(--on-ac);transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.chk .box svg{width:16px;height:16px;stroke-width:2.5;opacity:0;transition:opacity .15s var(--ease)}
+.chk input:checked + .box{background:var(--ac);border-color:var(--ac)}
+.chk input:checked + .box svg{opacity:1}
+.chk input:checked ~ span:last-child{color:var(--t3)}
+.chk input:focus-visible + .box{outline:2px solid var(--ac-text);outline-offset:2px}
+.foot-tools{padding-top:4px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;
+  width:calc(100% - 32px);max-width:640px;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;
+  background:var(--t1);color:#fff;border-radius:12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);
+  animation:toastIn .3s var(--ease)}
+.toast span{flex:1}
+.toast button{border:0;background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:14px;height:36px;padding:0 16px;border-radius:8px}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+/* surface dropdowns + list filter */
+.srow{display:grid;grid-template-columns:56px repeat(3,minmax(0,1fr));gap:4px;align-items:center;padding:2px 0}
+.srow.head{padding:0 0 4px}
+.srow.head div{font-size:12px;line-height:16px;font-weight:500;text-align:center;color:var(--t3)}
+.srow span{font-size:12px;font-weight:500;color:var(--t3);text-align:center}
+.fbar{display:flex;align-items:center;justify-content:space-between;height:32px;padding:8px 16px 0;font-size:13px;color:var(--t3)}
+.fclear{border:0;background:none;font-size:13px;font-weight:500;color:var(--ac-text);padding:4px 0}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 16px 0}
+.fsel{width:100%;height:40px;border-radius:8px;border:1px solid var(--line-2);background:var(--card) var(--chev) no-repeat right 6px center/14px;
+  -webkit-appearance:none;appearance:none;padding:0 22px 0 8px;font-family:inherit;font-size:16px;color:var(--t2);
+  transition:border-color .15s var(--ease),color .15s var(--ease)}
+.fsel.on{border-color:var(--ac-text);color:var(--t1);font-weight:500}
+.fsel:focus{outline:2px solid var(--ac-text);outline-offset:-1px}
+.item .match{font-size:13px;font-weight:500;color:var(--ac-text)}
+/* settings: gear, nudge, preview, swatches */
+.gear{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;color:var(--t2);
+  transition:background-color .15s var(--ease)}
+.gear svg{width:20px;height:20px}
+.gear:active{background:var(--raised)}
+.nudge{display:flex;align-items:center;gap:12px;margin:16px 16px 0;padding:12px 12px 12px 16px;border-radius:12px;
+  background:var(--card);border:1px solid var(--line-2);text-decoration:none;color:var(--t1);position:relative;overflow:hidden}
+.nudge::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--st1) 50%,var(--st2) 50%)}
+.nudge span{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--t3)}
+.nudge b{font-size:15px;font-weight:600;color:var(--t1)}
+.nudge svg{color:var(--ph)}
+.prev{display:flex;flex-direction:column;gap:12px}
+.prev-brand{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.prev-row{display:flex;align-items:center;gap:12px}
+.prev-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:10px;background:var(--ac);color:var(--on-ac);font-weight:600;font-size:15px}
+.prev-due{font-size:14px;font-weight:600;color:var(--ac-text)}
+.photo{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-bottom:12px;background:var(--raised)}
+.photo-btn{cursor:pointer;margin:0 0 8px}
+.sw-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.sw{position:relative;width:44px;height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--c);padding:0;cursor:pointer;
+  transition:transform .15s var(--ease)}
+.sw:active{transform:scale(.94)}
+.sw.on{outline:2px solid var(--t1);outline-offset:2px}
+.sw.on::after{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.sw-own{display:flex;align-items:center;justify-content:center;background:var(--raised);color:var(--t2)}
+.sw-own input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* =========================================================
+   Sprint Setup: setup sheets, motor and car maintenance for any team.
+   Team number, name and colours come from Settings. Single-file, offline.
+   Data lives in this browser's localStorage. Backup = JSON file.
+   ========================================================= */
+
+/* lucide line icons, one size, one stroke */
+const ICON = {
+  left:  '<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  right: '<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+  plus:  '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  gear:  '<svg class="i" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+  image: '<svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>',
+};
+const APP_NAME = 'Sprint Setup';
+// own storage names: other apps live at the same web address
+const STORE = 'ssu.sheets.v1';
+const SESS = ['T/T', 'H1', 'H2', 'Feature'];
+
+/* Build a dropdown list from a range. signed = show + on positives. */
+function range(a, b, step, signed) {
+  const out = [], n = Math.round((b - a) / step);
+  for (let i = 0; i <= n; i++) {
+    const v = +(a + i * step).toFixed(2);
+    out.push(signed && v > 0 ? '+' + v : String(v));
+  }
+  return out;
+}
+
+const BAR = ['975', '987', '1000', '1012', '1025', '1050', '1075'];
+/* Sheet listed 5.91 twice and 5.74 before 5.73: deduped and sorted. */
+const GEAR = ['5.60', '5.62', '5.67', '5.73', '5.74', '5.82', '5.88', '5.91', '5.96', '6.06'];
+
+const FRONT = [
+  { k: 'psi',   l: 'PSI',         o: range(8, 14, 0.5) },
+  { k: 'block', l: 'Block',       o: range(2, 6, 0.25) },
+  { k: 'turns', l: 'Turns',       o: range(-4, 4, 0.25, true) },
+  { k: 'bar',   l: 'Bar',         o: BAR },
+  { k: 'shock', l: 'Shock' },
+  { k: 'ride',  l: 'Ride height' },
+];
+const REAR = [
+  { k: 'psi',     l: 'PSI',        o: range(4, 10, 0.5) },
+  { k: 'block',   l: 'Block',      o: range(2, 6, 0.25) },
+  { k: 'turns',   l: 'Turns',      o: range(-4, 4, 0.25, true) },
+  { k: 'bar',     l: 'Bar',        o: BAR },
+  { k: 'shock',   l: 'Shock' },
+  { k: 'ride',    l: 'Ride height' },
+  { k: 'tyre',    l: 'Tyre',       o: ['D12A', 'D20A', 'HTAU'] },
+  { k: 'size',    l: 'Size',       o: range(91, 108, 0.25) },
+  { k: 'offset',  l: 'Offset',     o: range(4, 8, 1) },
+  { k: 'spacing', l: 'Spacing',    o: range(12, 19, 0.25) },
+  { k: 'rrod',    l: 'Radius rod', o: ['Up', 'Down'] },
+];
+
+/* track surface, one dropdown column each, per session (also drives the list filter) */
+const COND = [
+  { k: 'cond', l: 'Condition', o: ['Dry', 'Average', 'Wet'] },
+  { k: 'grip', l: 'Grip',      o: ['Slick', 'Average', 'Tacky'] },
+  { k: 'lane', l: 'Lane',      o: ['Bottom', 'Mid', 'Top', 'Wall', 'Slider'] },
+];
+
+const SECTIONS = [
+  { id: 'lf',  name: 'Left front',  short: 'LF',  rows: FRONT },
+  { id: 'rf',  name: 'Right front', short: 'RF',  rows: FRONT, alt: 1 },
+  { id: 'lr',  name: 'Left rear',   short: 'LR',  rows: REAR },
+  { id: 'rr',  name: 'Right rear',  short: 'RR',  rows: REAR, alt: 1 },
+  { id: 'gen', name: 'General',     short: 'General', rows: [
+    { k: 'gear',     l: 'Gear',        o: GEAR },
+    { k: 'stagger',  l: 'Stagger',     o: range(8, 12, 0.25) },
+    { k: 'fuels',    l: 'Fuel start' },
+    { k: 'fuele',    l: 'Fuel end' },
+    { k: 'topwing',  l: 'Top wing',    o: range(-7, 7, 1, true) },
+    { k: 'treehole', l: 'Wing tree hole', o: range(1, 10, 1) },
+  ]},
+  { id: 'mot', name: 'Motor', short: 'Motor', alt: 1, rows: [
+    { k: 'adr',   l: 'ADR',       o: range(88, 100, 0.5) },
+    { k: 'hs',    l: 'H/S',       o: range(80, 120, 5) },
+    { k: 'pill',  l: 'Main pill', o: range(58, 86, 2) },
+    { k: 'temp',  l: 'Temp',      o: range(160, 240, 5) },
+    { k: 'highs', l: "High's",    o: range(7000, 9500, 100) },
+    { k: 'lows',  l: "Low's",     o: range(5000, 8000, 100) },
+  ]},
+  { id: 'trk', name: 'Track', short: 'Track', rows: [
+    { k: 'surface',  l: 'Surface',  cols: COND },
+    { k: 'handling', l: 'Handling', long: 1 },
+    { k: 'comments', l: 'Comments', long: 2 },
+    { k: 'start',    l: 'Start',    o: range(1, 28, 1) },
+    { k: 'finish',   l: 'Finish',   o: range(1, 28, 1) },
+  ]},
+];
+const HEAD = [
+  { k: 'date',    l: 'Date', type: 'date' },
+  { k: 'track',   l: 'Track' },
+  { k: 'event',   l: 'Event', full: 1 },
+  { k: 'chassis', l: 'Chassis' },
+  { k: 'motor',   l: 'Motor' },
+  { k: 'headers', l: 'Headers', full: 1 },
+];
+
+/* ---------- storage ---------- */
+let storageOK = true;
+function loadAll() {
+  try { return JSON.parse(localStorage.getItem(STORE) || '{}'); }
+  catch (e) { storageOK = false; return {}; }
+}
+let DB = loadAll();
+function persist() {
+  try { localStorage.setItem(STORE, JSON.stringify(DB)); storageOK = true; return true; }
+  catch (e) { storageOK = false; return false; }
+}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const dmy = iso => iso ? iso.split('-').reverse().join('/') : 'No date';
+function sheetName(s) {
+  const parts = [s.date ? dmy(s.date) : '', s.track, s.event].map(x => (x || '').trim()).filter(Boolean);
+  return parts.length ? parts.join(' · ') : 'Untitled sheet';
+}
+/* ---------- motor maintenance sheet (from his weekly record) ---------- */
+const CYL = ['1', '3', '5', '7', '2', '4', '6', '8'];
+const MOTOR_HEAD = [
+  { k: 'date',     l: 'Date', type: 'date' },
+  { k: 'track',    l: 'Track' },
+  { k: 'event',    l: 'Event', full: 1 },
+  { k: 'motor',    l: 'Motor' },
+  { k: 'headers',  l: 'Headers' },
+  { k: 'meetlaps', l: 'Meeting laps', num: 'numeric' },
+  { k: 'overlaps', l: 'Overall laps', num: 'numeric' },
+];
+const MOTOR_TABLES = [
+  { id: 'valves',  name: 'Valves and leakdown', cols: [
+    { k: 'iv', l: 'Intake diff' }, { k: 'ev', l: 'Exhaust diff' }, { k: 'ld', l: 'Leakdown %', num: 'decimal' } ] },
+  { id: 'springs', name: 'Valve springs', alt: 1, cols: [
+    { k: 'vsp', l: 'Pressure', num: 'decimal' }, { k: 'vsm', l: 'Num meets', num: 'numeric' } ] },
+  { id: 'plugs',   name: 'Spark plugs', cols: [
+    { k: 'spc', l: 'Colour / condition', w: 1 }, { k: 'spg', l: 'Gap', num: 'decimal' }, { k: 'spm', l: 'Num meets', num: 'numeric' } ] },
+];
+
+const KINDS = {
+  setup: { tab: 'Setup', sub: 'Setup sheets', add: 'New setup sheet', noun: 'setup sheet' },
+  motor: { tab: 'Motor', sub: 'Motor maintenance', add: 'New motor record', noun: 'motor record' },
+  car:   { tab: 'Car', sub: 'Car maintenance' },
+};
+const kindOf = s => (s.type && KINDS[s.type]) ? s.type : 'setup';
+
+function newSheet(type) {
+  const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  return { id, type, date: todayISO(), track: '', event: '', notes: '', v: {}, created: Date.now(), updated: Date.now() };
+}
+function isBlank(s) {
+  const skip = ['id', 'type', 'date', 'created', 'updated', 'v'];
+  return !Object.entries(s).some(([k, x]) => !skip.includes(k) && x) &&
+    !Object.values(s.v).some(a => Array.isArray(a) ? a.some(Boolean) : a);
+}
+
+/* ---------- routing (hash, so phone back button works) ---------- */
+const app = document.getElementById('app');
+function route() {
+  const m = location.hash.match(/^#s=(.+)$/);
+  if (m && DB[m[1]]) return renderEditor(DB[m[1]]);
+  if (location.hash === '#settings') return renderSettings();
+  const l = location.hash.match(/^#list=(\w+)$/);
+  backTo = '#list=' + (l && KINDS[l[1]] ? l[1] : 'setup');
+  renderList(l && KINDS[l[1]] ? l[1] : 'setup');
+}
+window.addEventListener('hashchange', route);
+
+// longer team names step down a size before they get trimmed
+const fitSize = t => t.length <= 13 ? 18 : t.length <= 17 ? 15 : 13;
+const brandInner = (sub, gear = true) => `<div class="brand"><div class="num">${esc(SET.number || '00')}</div>
+  <div class="bt"><b style="font-size:${fitSize(SET.team || 'Your team')}px">${esc(SET.team || 'Your team')}</b><span>${sub}</span></div>
+  <div class="stripes"><i class="s1"></i><i class="s2"></i></div>
+  ${gear ? `<a class="gear" href="#settings" aria-label="Settings">${ICON.gear}</a>` : ''}</div>`;
+const brand = kind => brandInner(KINDS[kind].sub);
+
+/* ---------- list view ---------- */
+const FILT = { cond: '', grip: '', lane: '' };
+// sessions of a setup sheet where every picked condition is true at once
+function matchSessions(s) {
+  const on = COND.filter(c => FILT[c.k]);
+  if (!on.length) return null;
+  return SESS.filter((x, i) => on.every(c => ((s.v['trk.' + c.k] || [])[i] || '') === FILT[c.k]));
+}
+let lastOpened = null;
+function renderList(kind) {
+  // drop a sheet that was opened and never filled in
+  if (lastOpened && DB[lastOpened] && isBlank(DB[lastOpened])) { delete DB[lastOpened]; persist(); }
+  lastOpened = null; CUR = null;
+  if (kind === 'car') return renderCar();
+
+  const K = KINDS[kind];
+  const all = Object.values(DB).filter(s => kindOf(s) === kind).sort((a, b) =>
+    (b.date || '').localeCompare(a.date || '') || b.updated - a.updated);
+  const filtering = kind === 'setup' && COND.some(c => FILT[c.k]);
+  const hits = new Map(all.map(s => [s.id, kind === 'setup' ? matchSessions(s) : null]));
+  const sheets = filtering ? all.filter(s => hits.get(s.id).length) : all;
+  const filterBar = kind === 'setup' && all.length ? `
+    <div class="fbar"><span>Filter by track</span>${filtering ? '<button class="fclear" id="fclear">Clear</button>' : ''}</div>
+    <div class="filters">${COND.map(c => `<select class="fsel${FILT[c.k] ? ' on' : ''}" data-f="${c.k}" aria-label="Filter by ${c.l.toLowerCase()}">
+      <option value="">${c.l}</option>${c.o.map(o => `<option${FILT[c.k] === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`).join('')}</div>` : '';
+  const countLine = filtering
+    ? `${sheets.length} of ${all.length} ${K.noun}s match. A match means one session had all of these.`
+    : `${all.length} ${K.noun}${all.length === 1 ? '' : 's'} on this phone. Backup saves every tab.`;
+  const meta = s => kind === 'motor'
+    ? [s.motor && 'Motor ' + s.motor, s.meetlaps && s.meetlaps + ' laps this meeting', s.overlaps && s.overlaps + ' overall'].filter(Boolean).join('  ·  ')
+    : [s.chassis && 'Chassis ' + s.chassis, s.motor && 'Motor ' + s.motor].filter(Boolean).join('  ·  ');
+
+  app.innerHTML = `
+    <div class="top">${brand(kind)}
+      <div class="tabs">${Object.entries(KINDS).map(([k, x]) => `<button data-kind="${k}" class="${k === kind ? 'on' : ''}">${x.tab}</button>`).join('')}</div>
+    </div>
+    ${storageOK ? '' : '<div class="warn">This browser is blocking storage, so sheets won\'t be kept. Hit Backup before you close the page.</div>'}
+    ${SET.saved ? '' : `<a class="nudge" href="#settings"><span><b>Make it yours</b>Set your car number, team name and colours</span>${ICON.right}</a>`}
+    <div class="actions"><button class="btn pri" id="new">${ICON.plus}${K.add}</button></div>
+    <div class="tools">
+      <button class="btn sec" id="bk">Backup</button>
+      <button class="btn sec" id="rs">Restore</button>
+      <input type="file" id="file" accept="application/json,.json" hidden>
+    </div>
+    ${filterBar}
+    <div class="hint">${countLine}</div>
+    <div class="list">
+      ${sheets.length ? sheets.map(s => `
+        <button class="item" data-id="${s.id}"><div class="body">
+          <div class="d">${esc(s.date ? dmy(s.date) : 'No date')}</div>
+          <div class="n">${esc([s.track, s.event].filter(Boolean).join(' · ') || 'No track or event yet')}</div>
+          <div class="m">${esc(meta(s))}</div>
+          ${filtering ? `<div class="match">Matched: ${hits.get(s.id).join(', ')}</div>` : ''}
+        </div>${ICON.right}</button>`).join('')
+      : `<div class="empty">${filtering ? 'No setup sheets match these conditions' : `No ${K.noun}s yet`}</div>`}
+    </div>`;
+
+  app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => location.replace('#list=' + b.dataset.kind));
+  app.querySelectorAll('.fsel').forEach(f => f.onchange = () => { FILT[f.dataset.f] = f.value; renderList(kind); });
+  const fc = app.querySelector('#fclear');
+  if (fc) fc.onclick = () => { COND.forEach(c => FILT[c.k] = ''); renderList(kind); };
+  app.querySelector('#new').onclick = () => {
+    const s = newSheet(kind); DB[s.id] = s; persist(); location.hash = 's=' + s.id;
+  };
+  app.querySelectorAll('.item').forEach(b => b.onclick = () => location.hash = 's=' + b.dataset.id);
+  app.querySelector('#bk').onclick = backup;
+  const f = app.querySelector('#file');
+  app.querySelector('#rs').onclick = () => f.click();
+  f.onchange = () => f.files[0] && restore(f.files[0], kind);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- editor shell, shared by both sheet types ---------- */
+function headHTML(defs, s) {
+  return `<section class="card" id="sec-info"><h2>Event</h2><div class="in pad"><div class="hgrid">
+    ${defs.map(h => `<div class="${h.full ? 'full' : ''}"><label class="lab" for="h-${h.k}">${h.l}</label>
+      <input class="tx" id="h-${h.k}" ${h.type ? `type="${h.type}"` : 'placeholder=" "'} ${h.num ? `inputmode="${h.num}"` : ''} data-h="${h.k}" value="${esc(s[h.k])}"></div>`).join('')}
+  </div></div></section>`;
+}
+function shell(s, chips, body) {
+  const K = KINDS[kindOf(s)];
+  app.innerHTML = `
+    <div class="top">
+      <div class="bar"><button class="back" id="back">${ICON.left}${K.tab}</button>
+        <div class="title" id="ttl">${esc(sheetName(s))}</div>
+        <div class="saved${storageOK ? '' : ' bad'}" id="sv">${storageOK ? 'Saved' : 'Not saving'}</div></div>
+      <nav class="chips">${chips.map(([id, l]) => `<a href="#" data-to="${id}">${l}</a>`).join('')}</nav>
+    </div>
+    ${body}
+    <div class="foot"><button class="btn del" id="del">Delete this ${K.noun}</button></div>`;
+
+  CUR = s; lastOpened = s.id;
+  const home = '#list=' + kindOf(s);
+  app.querySelector('#back').onclick = () => { flush(); location.hash = home; };
+  app.querySelectorAll('.chips a').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    document.getElementById('sec-' + a.dataset.to).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  app.querySelector('#del').onclick = () => {
+    if (confirm('Delete "' + sheetName(s) + '"? This can\'t be undone.')) {
+      delete DB[s.id]; persist(); lastOpened = null; location.hash = home;
+    }
+  };
+  window.scrollTo(0, 0);
+}
+function renderEditor(s) { kindOf(s) === 'motor' ? renderMotor(s) : renderSetup(s); }
+
+/* ---------- setup sheet editor ---------- */
+function cellHTML(key, i, row, val) {
+  if (row.o) {
+    return `<select class="cell" required data-k="${key}" data-i="${i}" aria-label="${esc(row.l)} ${SESS[i]}">
+      <option value=""></option>${row.o.map(o => `<option value="${o}"${o === val ? ' selected' : ''}>${o.replace('-', '\u2212')}</option>`).join('')}</select>`;
+  }
+  return `<input class="cell" placeholder="–" data-k="${key}" data-i="${i}" value="${esc(val)}" aria-label="${esc(row.l)} ${SESS[i]}">`;
+}
+function renderSetup(s) {
+  const v = s.v;
+  const get = (k, i) => (v[k] || [])[i] || '';
+  const sections = SECTIONS.map(sec => {
+    const grid = sec.rows.filter(r => !r.long && !r.cols);
+    const long = sec.rows.filter(r => r.long || r.cols);
+    const gridHTML = grid.length ? `
+      <div class="row head"><div></div>${SESS.map(x => `<div>${x}</div>`).join('')}</div>
+      ${grid.map(r => { const k = sec.id + '.' + r.k; return `
+        <div class="row"><div class="rl">${esc(r.l)}</div>
+        ${[0, 1, 2, 3].map(i => cellHTML(k, i, r, get(k, i))).join('')}</div>`; }).join('')}` : '';
+    const longHTML = long.map(r => { const k = sec.id + '.' + r.k; return r.cols ? `
+      <div class="long"><div class="rl">${esc(r.l)}</div>
+      <div class="srow head"><div></div>${r.cols.map(c => `<div>${c.l}</div>`).join('')}</div>
+      ${SESS.map((x, i) => `<div class="srow"><span>${x}</span>
+        ${r.cols.map(c => cellHTML(sec.id + '.' + c.k, i, c, get(sec.id + '.' + c.k, i))).join('')}</div>`).join('')}
+      </div>` : `
+      <div class="long"><div class="rl">${esc(r.l)}</div>
+      ${SESS.map((x, i) => `<div class="lr"><span>${x}</span>${r.long === 2
+        ? `<textarea class="tx" placeholder=" " data-k="${k}" data-i="${i}" aria-label="${esc(r.l)} ${x}">${esc(get(k, i))}</textarea>`
+        : `<input class="tx" placeholder=" " data-k="${k}" data-i="${i}" value="${esc(get(k, i))}" aria-label="${esc(r.l)} ${x}">`}</div>`).join('')}
+      </div>`; }).join('');
+    return `<section class="card${sec.alt ? ' alt' : ''}" id="sec-${sec.id}"><h2>${sec.name}</h2>
+      <div class="in">${longHTML}${long.length && grid.length ? '<div class="sub"></div>' : ''}${gridHTML}</div></section>`;
+  }).join('');
+
+  shell(s, [['info', 'Event'], ...SECTIONS.map(x => [x.id, x.short]), ['notes', 'Notes']], `
+    ${headHTML(HEAD, s)}
+    ${sections}
+    <section class="card alt" id="sec-notes"><h2>Notes</h2><div class="in pad">
+      <textarea class="tx" placeholder=" " data-h="notes" rows="5" aria-label="Notes">${esc(s.notes)}</textarea></div></section>`);
+}
+
+/* ---------- motor maintenance editor ---------- */
+function renderMotor(s) {
+  const v = s.v;
+  const tables = MOTOR_TABLES.map(t => {
+    const tpl = '40px ' + t.cols.map(c => c.w ? 'minmax(0,2fr)' : 'minmax(0,1fr)').join(' ');
+    return `<section class="card${t.alt ? ' alt' : ''}" id="sec-${t.id}"><h2>${t.name}</h2><div class="in">
+      <div class="mrow head" style="grid-template-columns:${tpl}"><div>Cyl</div>${t.cols.map(c => `<div>${c.l}</div>`).join('')}</div>
+      ${CYL.map(n => `<div class="mrow" style="grid-template-columns:${tpl}"><div class="cyl">${n}</div>
+        ${t.cols.map(c => { const k = c.k + '.' + n; return `<input class="cell${c.w ? ' l' : ''}" placeholder="–"
+          ${c.num ? `inputmode="${c.num}"` : ''} data-k="${k}" value="${esc(v[k])}" aria-label="${c.l} cylinder ${n}">`; }).join('')}</div>`).join('')}
+    </div></section>`;
+  }).join('');
+
+  shell(s, [['info', 'Event'], ['valves', 'Valves'], ['springs', 'Springs'], ['plugs', 'Plugs'], ['notes', 'Comments']], `
+    ${headHTML(MOTOR_HEAD, s)}
+    ${tables}
+    <section class="card" id="sec-notes"><h2>General comments</h2><div class="in pad">
+      <textarea class="tx" placeholder=" " data-h="notes" rows="5" aria-label="General comments">${esc(s.notes)}</textarea></div></section>`);
+}
+
+/* ---------- one edit handler for whichever sheet is open ---------- */
+let CUR = null, saveT, dirty = false;
+function onEdit(e) {
+  const s = CUR, el = e.target;
+  if (!s || !app.contains(el)) return;
+  if (el.dataset.h) s[el.dataset.h] = el.value;
+  else if (el.dataset.k) {
+    if (el.dataset.i === undefined) s.v[el.dataset.k] = el.value;
+    else {
+      const arr = s.v[el.dataset.k] || (s.v[el.dataset.k] = ['', '', '', '']);
+      arr[+el.dataset.i] = el.value;
+    }
+  } else return;
+  s.updated = Date.now();
+  const sv = document.getElementById('sv'), ttl = document.getElementById('ttl');
+  if (ttl) ttl.textContent = sheetName(s);
+  if (sv) { sv.textContent = 'Saving…'; sv.className = 'saved'; }
+  dirty = true;
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    const ok = persist(); dirty = false; const el2 = document.getElementById('sv');
+    if (el2) { el2.textContent = ok ? 'Saved' : 'Not saving'; el2.className = 'saved' + (ok ? '' : ' bad'); }
+  }, 250);
+}
+app.addEventListener('input', onEdit);
+app.addEventListener('change', onEdit);
+// flush only if an edit is still waiting to be written
+function flush() { if (dirty) { clearTimeout(saveT); persist(); dirty = false; } }
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+
+/* ---------- car maintenance tracker (one live tracker, not saved records) ---------- */
+const CAR_KEY = 'ssu.car.v1';
+// [key, label, meetings before it's due] from his tracker sheet
+const INTERVALS = [
+  ['oil', 'Engine oil', 2], ['filter', 'Engine filter', 2], ['coolant', 'Coolant', 10],
+  ['kingpins', 'Kingpins greased', 4], ['hubs', 'Hub bearings greased', 10],
+  ['torsion', 'Torsion bars greased', 2], ['torqueball', 'Torque ball greased', 2],
+  ['birdcage', 'Birdcage bearings greased', 4], ['driveline', 'Driveline greased', 4],
+  ['fuelfilter', 'Clean fuel filter', 2],
+];
+const CHECKS = [
+  'Clean transporter', 'Re-stock fluids', 'Check tear-off count', 'Fuel mule', 'Fuel generator',
+  'Fuel heater', 'Wash racesuit and helmet', 'Wash car', 'Clean and oil air filter', 'Valve lash',
+  'Clean injectors', 'Change bars if required', 'Square front end', 'Square rear end', 'Re-block car',
+  'Check shocks', 'Check brake pads', 'Check brake fluid', 'Check P/S fluid', 'Change gear if required',
+  'Check rear end oil', 'Check MSD cables', 'Fill fuel jugs', 'Fill car to 15 gallons', 'Bolt check',
+  'Mount and groove tyres', 'Check all tools in mule', 'Check spares inventory',
+].map(l => [l.toLowerCase().replace(/[^a-z0-9]+/g, '-'), l]);
+const CAR_HEAD = [{ k: 'chassis', l: 'Chassis' }, { k: 'motor', l: 'Motor' }];
+
+function loadCar() {
+  try { const c = JSON.parse(localStorage.getItem(CAR_KEY) || 'null'); if (c && c.counts) return c; } catch (e) {}
+  return { head: {}, counts: {}, done: {}, updated: 0 };
+}
+let CAR = loadCar();
+function saveCar() {
+  CAR.updated = Date.now();
+  try { localStorage.setItem(CAR_KEY, JSON.stringify(CAR)); return true; } catch (e) { storageOK = false; return false; }
+}
+
+/* undo toast: every car action can be taken back for a few seconds */
+let toastT;
+function toast(msg, undo) {
+  clearTimeout(toastT);
+  document.querySelector('.toast')?.remove();
+  const t = document.createElement('div');
+  t.className = 'toast'; t.setAttribute('role', 'status');
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button>Undo</button>' : ''}`;
+  document.body.appendChild(t);
+  if (undo) t.querySelector('button').onclick = () => { undo(); t.remove(); };
+  toastT = setTimeout(() => t.remove(), 6000);
+}
+function carAction(msg, fn) {
+  const snap = JSON.stringify(CAR);
+  fn(); saveCar(); renderCar(true);
+  toast(msg, () => { CAR = JSON.parse(snap); saveCar(); renderCar(true); });
+}
+
+function renderCar(keepScroll) {
+  const c = CAR;
+  const dueCount = INTERVALS.filter(([k, , n]) => (c.counts[k] || 0) >= n).length;
+  const doneCount = CHECKS.filter(([k]) => c.done[k]).length;
+
+  const ivRows = INTERVALS.map(([k, label, n]) => {
+    const v = c.counts[k] || 0, due = v >= n, over = v - n;
+    const status = due ? (over > 0 ? `Overdue by ${over} meeting${over === 1 ? '' : 's'}` : 'Due now')
+      : `${v} of ${n} meetings`;
+    return `<div class="iv${due ? ' due' : ''}">
+      <div class="iv-main"><div class="iv-name">${label}</div><div class="iv-st">${status}</div>
+        <div class="boxes" style="grid-template-columns:repeat(${n},1fr)" aria-hidden="true">
+          ${Array.from({ length: n }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</div></div>
+      <button class="btn sec sm" data-reset="${k}" ${v ? '' : 'disabled'}>Reset</button></div>`;
+  }).join('');
+
+  const checkRows = CHECKS.map(([k, label]) => `
+    <label class="chk"><input type="checkbox" data-chk="${k}" ${c.done[k] ? 'checked' : ''}><span class="box">${ICON.check}</span><span>${label}</span></label>`).join('');
+
+  app.innerHTML = `
+    <div class="top">${brand('car')}
+      <div class="tabs">${Object.entries(KINDS).map(([k, x]) => `<button data-kind="${k}" class="${k === 'car' ? 'on' : ''}">${x.tab}</button>`).join('')}</div>
+    </div>
+    ${storageOK ? '' : '<div class="warn">This browser is blocking storage, so the tracker won\'t be kept. Hit Backup before you close the page.</div>'}
+    <div id="car">
+      <section class="card" id="sec-carinfo"><h2>Details</h2><div class="in pad"><div class="hgrid">
+        ${CAR_HEAD.map(h => `<div class="${h.full ? 'full' : ''}"><label class="lab" for="c-${h.k}">${h.l}</label>
+          <input class="tx" id="c-${h.k}" ${h.type ? `type="${h.type}"` : 'placeholder=" "'} data-car-h="${h.k}" value="${esc(c.head[h.k])}"></div>`).join('')}
+      </div></div></section>
+
+      <section class="card" id="sec-iv"><h2>Service intervals<span class="h2m${dueCount ? ' hot' : ''}">${dueCount ? dueCount + ' due' : 'Nothing due'}</span></h2>
+        <div class="in pad">
+          <p class="note">Meetings since each job was last done. Add a meeting after every race night, and reset a line once the job's done.</p>
+          <button class="btn pri" id="addmeet">${ICON.plus}Add a meeting to all</button>
+          <div class="ivs">${ivRows}</div>
+        </div></section>
+
+      <section class="card" id="sec-chk"><h2>Every meeting<span class="h2m">${doneCount} of ${CHECKS.length} done</span></h2>
+        <div class="in pad"><div class="chks">${checkRows}</div>
+          <button class="btn sec wide" id="clearall" ${doneCount ? '' : 'disabled'}>Clear all ticks</button></div></section>
+    </div>
+    <div class="tools foot-tools">
+      <button class="btn sec" id="bk">Backup</button>
+      <button class="btn sec" id="rs">Restore</button>
+      <input type="file" id="file" accept="application/json,.json" hidden>
+    </div>
+    <div class="hint">Backup saves every tab, including this tracker.</div>`;
+
+  app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => location.replace('#list=' + b.dataset.kind));
+  app.querySelector('#bk').onclick = backup;
+  const f = app.querySelector('#file');
+  app.querySelector('#rs').onclick = () => f.click();
+  f.onchange = () => f.files[0] && restore(f.files[0], 'car');
+
+  const root = app.querySelector('#car');
+  let headT;
+  root.addEventListener('input', e => {
+    const k = e.target.dataset.carH;
+    if (k === undefined) return;
+    c.head[k] = e.target.value;
+    clearTimeout(headT); headT = setTimeout(saveCar, 250);
+  });
+  root.addEventListener('change', e => {
+    const k = e.target.dataset.chk;
+    if (k === undefined) return;
+    c.done[k] = e.target.checked; saveCar();
+    const n = CHECKS.filter(([x]) => c.done[x]).length;
+    root.querySelector('#sec-chk .h2m').textContent = `${n} of ${CHECKS.length} done`;
+    root.querySelector('#clearall').disabled = !n;
+  });
+  root.querySelector('#addmeet').onclick = () => carAction('Added a meeting to every counter', () => {
+    INTERVALS.forEach(([k]) => { c.counts[k] = (c.counts[k] || 0) + 1; });
+  });
+  root.querySelectorAll('[data-reset]').forEach(b => b.onclick = () => {
+    const k = b.dataset.reset, label = INTERVALS.find(x => x[0] === k)[1];
+    carAction(`${label} reset to 0`, () => { c.counts[k] = 0; });
+  });
+  root.querySelector('#clearall').onclick = () => carAction('Cleared all ticks', () => { c.done = {}; });
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+
+
+/* =========================================================
+   Team settings: number, team name, colours from a photo.
+   Everything stays on this phone. Colours drive the whole app.
+   ========================================================= */
+const SET_KEY = 'ssu.settings.v1';
+const DEFAULT_SET = { number: '00', team: 'Your team', c1: '#ff4f12', c2: '#1f8be8', swatches: [], photo: '', saved: false, updated: 0 };
+function loadSet() {
+  try { return Object.assign({}, DEFAULT_SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); }
+  catch (e) { return Object.assign({}, DEFAULT_SET); }
+}
+let SET = loadSet();
+function saveSet() {
+  SET.saved = true; SET.updated = Date.now();
+  try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); return true; }
+  catch (e) { storageOK = false; return false; }
+}
+
+/* ---- colour maths ---- */
+const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgb2hex = c => '#' + c.map(x => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
+function lum(c) {
+  const a = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+}
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const WHITE = [255, 255, 255], INK = [23, 23, 23];
+function rgb2hsl([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+function hsl2rgb(h, s, l) {
+  if (!s) return [l * 255, l * 255, l * 255];
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+  return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+}
+// darken a colour until it reads against white at 4.5:1 (for text and outlines)
+function readableOnWhite(hex) {
+  let [h, s, l] = rgb2hsl(hex2rgb(hex)), c = hsl2rgb(h, s, l);
+  while (contrast(c, WHITE) < 4.5 && l > 0.04) { l -= 0.02; c = hsl2rgb(h, s, l); }
+  return c;
+}
+/* Button colour and its text: use the team colour as is when white or ink text
+   reads on it, otherwise darken it until white text does. */
+function themeFrom(c1hex, c2hex) {
+  const c1 = hex2rgb(c1hex);
+  let fill = c1, on = '#ffffff';
+  if (contrast(c1, WHITE) < 4.5) {
+    if (contrast(c1, INK) >= 7) on = '#171717';
+    else fill = readableOnWhite(c1hex);
+  }
+  const [h, s, l] = rgb2hsl(fill);
+  const press = hsl2rgb(h, s, Math.max(0, l - (on === '#ffffff' ? 0.06 : 0.08)));
+  return { ac: rgb2hex(fill), press: rgb2hex(press), on, text: rgb2hex(readableOnWhite(c1hex)), st1: c1hex, st2: c2hex };
+}
+function applyTheme() {
+  const t = themeFrom(SET.c1, SET.c2), r = document.documentElement.style;
+  r.setProperty('--ac', t.ac); r.setProperty('--ac-press', t.press); r.setProperty('--on-ac', t.on);
+  r.setProperty('--ac-text', t.text); r.setProperty('--st1', t.st1); r.setProperty('--st2', t.st2);
+  document.title = (SET.team && SET.saved ? SET.team + ' · ' : '') + APP_NAME;
+}
+
+/* ---- palette from a photo: vivid colours only, weighted to the middle where the car usually is ---- */
+const hueGap = (a, b) => { const d = Math.abs(a - b); return Math.min(d, 1 - d); };
+function paletteFrom(img) {
+  const S = 120, k = Math.min(1, S / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
+  const d = cx.getImageData(0, 0, w, h).data, bins = new Map();
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, c = [d[i], d[i + 1], d[i + 2]], [hh, ss, ll] = rgb2hsl(c);
+    if (ss < 0.35 || ll < 0.16 || ll > 0.9) continue;              // skip greys, black, white
+    const dx = (x / w - 0.5) * 2, dy = (y / h - 0.5) * 2;
+    const wt = ss * ss * (1.15 - 0.55 * Math.min(1, Math.hypot(dx, dy)));
+    const key = (Math.floor(hh * 24) % 24) * 2 + (ll < 0.5 ? 0 : 1);
+    const b = bins.get(key) || { n: 0, w: 0, v: 0, r: 0, g: 0, b: 0 }, vv = ss ** 6;
+    b.n++; b.w += wt; b.v += vv; b.r += c[0] * vv; b.g += c[1] * vv; b.b += c[2] * vv; bins.set(key, b);
+  }
+  const min = w * h * 0.003, out = [];
+  [...bins.values()].filter(b => b.n >= min)
+    .map(b => ({ w: b.w, c: [b.r / b.v, b.g / b.v, b.b / b.v] })).sort((a, b) => b.w - a.w)
+    .forEach(it => {
+      const hh = rgb2hsl(it.c)[0];
+      if (out.length < 6 && out.every(o => hueGap(rgb2hsl(o)[0], hh) > 0.05)) out.push(it.c);
+    });
+  return out.map(rgb2hex);
+}
+function thumbFrom(img) {
+  const S = 480, k = Math.min(1, S / Math.max(img.naturalWidth, img.naturalHeight));
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', 0.72);
+}
+
+/* ---- settings screen ---- */
+let backTo = '#list=setup';
+function renderSettings() {
+  lastOpened = null; CUR = null;
+  const swatchRow = slot => {
+    const cur = SET[slot];
+    const list = [...new Set([...(SET.swatches || []), SET.c1, SET.c2, '#171717'].map(x => x.toLowerCase()))];
+    return `<div class="sw-row" role="radiogroup" aria-label="${slot === 'c1' ? 'Main colour' : 'Second colour'}">
+      ${list.map(hx => `<button class="sw${hx === cur.toLowerCase() ? ' on' : ''}" style="--c:${hx}" data-slot="${slot}" data-hex="${hx}" role="radio" aria-checked="${hx === cur.toLowerCase()}" aria-label="${hx}"></button>`).join('')}
+      <label class="sw sw-own" aria-label="Pick your own colour">${ICON.plus}<input type="color" data-own="${slot}" value="${cur}"></label>
+    </div>`;
+  };
+  app.innerHTML = `
+    <div class="top">
+      <div class="bar"><button class="back" id="back">${ICON.left}Back</button>
+        <div class="title">Settings</div><div class="saved" id="sv">${storageOK ? 'Saved' : 'Not saving'}</div></div>
+    </div>
+    <section class="card"><h2>Preview</h2><div class="in pad prev">
+      <div class="prev-brand" id="prevbrand">${brandInner('Setup sheets', false)}</div>
+      <div class="prev-row"><span class="prev-btn">${ICON.plus}New setup sheet</span><span class="prev-due">Due now</span></div>
+    </div></section>
+    <section class="card"><h2>Driver</h2><div class="in pad"><div class="hgrid">
+      <div><label class="lab" for="s-number">Car number</label>
+        <input class="tx" id="s-number" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder=" " value="${esc(SET.number)}"></div>
+      <div><label class="lab" for="s-team">Team name</label>
+        <input class="tx" id="s-team" maxlength="30" autocomplete="off" placeholder=" " value="${esc(SET.team)}"></div>
+    </div></div></section>
+    <section class="card"><h2>Colours</h2><div class="in pad">
+      ${SET.photo ? `<img class="photo" src="${SET.photo}" alt="Car photo the colours came from">` : ''}
+      <label class="btn sec wide photo-btn">${ICON.image}${SET.photo ? 'Choose a different photo' : 'Choose a photo of the car'}
+        <input type="file" id="photo" accept="image/*" hidden></label>
+      <p class="note">The app picks the strongest colours from the photo. Tap a different one below if it grabbed the wrong thing. The photo stays on this phone.</p>
+      <div class="lab">Main colour</div>${swatchRow('c1')}
+      <div class="lab">Second colour</div>${swatchRow('c2')}
+      <button class="btn sec wide" id="reset">Back to default colours</button>
+    </div></section>`;
+
+  const sv = app.querySelector('#sv');
+  const saved = () => { const ok = saveSet(); sv.textContent = ok ? 'Saved' : 'Not saving'; sv.className = 'saved' + (ok ? '' : ' bad'); };
+  const repaint = () => { applyTheme(); app.querySelector('#prevbrand').innerHTML = brandInner('Setup sheets', false); };
+
+  app.querySelector('#back').onclick = () => { location.hash = backTo; };
+  let t;
+  app.querySelector('#s-number').oninput = e => { SET.number = e.target.value.trim(); repaint(); clearTimeout(t); t = setTimeout(saved, 250); };
+  app.querySelector('#s-team').oninput = e => { SET.team = e.target.value.trim(); repaint(); clearTimeout(t); t = setTimeout(saved, 250); };
+  app.querySelectorAll('.sw[data-hex]').forEach(b => b.onclick = () => {
+    SET[b.dataset.slot] = b.dataset.hex; saved(); applyTheme(); renderSettings();
+  });
+  app.querySelectorAll('input[data-own]').forEach(inp => inp.onchange = () => {
+    SET[inp.dataset.own] = inp.value; saved(); applyTheme(); renderSettings();
+  });
+  app.querySelector('#reset').onclick = () => {
+    SET.c1 = DEFAULT_SET.c1; SET.c2 = DEFAULT_SET.c2; saved(); applyTheme(); renderSettings();
+  };
+  app.querySelector('#photo').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => {
+      const pal = paletteFrom(img);
+      SET.photo = thumbFrom(img);
+      URL.revokeObjectURL(url);
+      if (pal.length) {
+        SET.swatches = pal; SET.c1 = pal[0]; SET.c2 = pal[1] || '#171717';
+        saved(); applyTheme(); renderSettings();
+        toast(pal.length > 1 ? 'Colours picked from the photo' : 'Only found one strong colour, so black is second. Change it below.');
+      } else {
+        saved(); renderSettings();
+        toast('No strong colours in that photo. Pick your own below.');
+      }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('Couldn\'t open that photo. Try another.'); };
+    img.src = url;
+  };
+  window.scrollTo(0, 0);
+}
+
+/* ---------- backup / restore ---------- */
+function backup() {
+  const blob = new Blob([JSON.stringify({ app: 'sprint-setup', version: 1, exported: new Date().toISOString(), sheets: DB, car: CAR, settings: SET }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const who = (SET.saved && SET.team ? SET.team : APP_NAME).replace(/[^\p{L}\p{N} ._-]+/gu, '').trim() || APP_NAME;
+  a.download = who + ' backup ' + todayISO() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function restore(file, kind) {
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      const incoming = data.sheets || data;
+      let added = 0, updated = 0;
+      for (const [id, s] of Object.entries(incoming)) {
+        if (!s || typeof s !== 'object' || !s.v) continue;
+        if (!DB[id]) { DB[id] = s; added++; }
+        else if ((s.updated || 0) > (DB[id].updated || 0)) { DB[id] = s; updated++; }
+      }
+      persist();
+      let carNote = '';
+      if (data.car && data.car.counts && (data.car.updated || 0) > (CAR.updated || 0)) {
+        CAR = data.car; localStorage.setItem(CAR_KEY, JSON.stringify(CAR)); carNote = ' Car tracker restored.';
+      }
+      if (data.settings && data.settings.saved && (!SET.saved || (data.settings.updated || 0) > (SET.updated || 0))) {
+        SET = Object.assign({}, DEFAULT_SET, data.settings);
+        localStorage.setItem(SET_KEY, JSON.stringify(SET)); applyTheme(); carNote += ' Team settings restored.';
+      }
+      alert(`Restore done: ${added} new, ${updated} updated. Newer copies on this phone were kept.${carNote}`);
+      renderList(kind || 'setup');
+    } catch (e) { alert('That file isn\'t a setup backup.'); }
+  };
+  r.readAsText(file);
+}
+
+/* offline support: only works when served over https (GitHub Pages) or localhost */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  // when a new version takes over, refresh once so it shows on this open, not the next one
+  const hadController = !!navigator.serviceWorker.controller;
+  let refreshed = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || refreshed) return;
+    refreshed = true; flush(); saveCar(); location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+applyTheme();
+route();
+</script>
+</body>
+</html>
