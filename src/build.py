@@ -16,7 +16,7 @@ APPS = {
                          others={'sprint-setup': 'Dirt Notes'})),
   'gen': dict(out=os.path.join(HERE, '..', 'index.html'), name='Dirt Notes',
              blurb='Dirt Notes: sprint car setup sheets, motor and car maintenance for any team. Number, team name and colours come from Settings.',
-             config=dict(id='sprint-setup', name='Dirt Notes', settings=True,
+             config=dict(id='sprint-setup', name='Dirt Notes', settings=True, appBar=True,
                          keys=dict(sheets='ssu.sheets.v1', car='ssu.car.v1', settings='ssu.settings.v1', mode='ssu.mode'),
                          others={'kfm-setup': 'KF Motorsports'})),
 }

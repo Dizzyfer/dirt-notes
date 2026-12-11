@@ -62,6 +62,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 /* ---------- header: the livery lockup ---------- */
 .top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
   padding-top:env(safe-area-inset-top)}
+.appbar{height:28px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);
+  font-weight:900;font-style:italic;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--t2)}
 .brand{position:relative;overflow:hidden;height:64px;display:flex;align-items:center;padding:0 8px 0 16px;gap:10px}
 .brand .stripes{position:relative;flex:none;align-self:stretch;width:48px;pointer-events:none}
 .brand .stripes i{position:absolute;height:12px;transform:skewX(-32deg)}
@@ -298,7 +300,7 @@ main{display:block}
    Single file, works offline. Data lives in this browser's
    localStorage. Backup = JSON file.
    ========================================================= */
-const CONFIG = {"id": "sprint-setup", "name": "Dirt Notes", "settings": true, "keys": {"sheets": "ssu.sheets.v1", "car": "ssu.car.v1", "settings": "ssu.settings.v1", "mode": "ssu.mode"}, "others": {"kfm-setup": "KF Motorsports"}};
+const CONFIG = {"id": "sprint-setup", "name": "Dirt Notes", "settings": true, "appBar": true, "keys": {"sheets": "ssu.sheets.v1", "car": "ssu.car.v1", "settings": "ssu.settings.v1", "mode": "ssu.mode"}, "others": {"kfm-setup": "KF Motorsports"}};
 const APP_NAME = CONFIG.name;
 const HAS_SETTINGS = !!CONFIG.settings;
 // own storage names: other apps live at the same web address
@@ -612,6 +614,8 @@ function brandInner(sub, buttons = true) {
   ${buttons ? modeBtn() + (HAS_SETTINGS ? `<button class="hbtn" id="gear" aria-label="Settings">${ICON.gear}</button>` : '') : ''}</div>`;
 }
 const brand = kind => brandInner(KINDS[kind].sub);
+// the app's own name in a slim strip above the team lockup (team-settings build only)
+const appBar = () => CONFIG.appBar ? `<div class="appbar">${esc(APP_NAME)}</div>` : '';
 // shrink a long team name until it fits, then let it trim
 function fitBrand() {
   document.querySelectorAll('.bt-t').forEach(el => {
@@ -660,7 +664,7 @@ function renderList(kind) {
     : [t(s.chassis) && 'Chassis ' + t(s.chassis), t(s.motor) && 'Motor ' + t(s.motor)].filter(Boolean).join('  ·  ');
 
   app.innerHTML = `
-    <header class="top">${brand(kind)}${tabsHTML(kind)}</header>
+    <header class="top">${appBar()}${brand(kind)}${tabsHTML(kind)}</header>
     <main>
     ${banner('sheets')}
     ${HAS_SETTINGS && !SET.saved ? `<a class="nudge" href="#settings" id="nudge"><span><b>Make it yours</b>Set your car number, team name and colours</span>${ICON.right}</a>` : ''}
@@ -969,7 +973,7 @@ function renderCar(keepScroll) {
     <label class="chk"><input type="checkbox" data-chk="${k}" ${c.done[k] ? 'checked' : ''}><span class="box">${ICON.check}</span><span>${label}</span></label>`).join('');
 
   app.innerHTML = `
-    <header class="top">${brand('car')}${tabsHTML('car')}</header>
+    <header class="top">${appBar()}${brand('car')}${tabsHTML('car')}</header>
     <main>
     ${banner('the tracker')}
     <div id="car">

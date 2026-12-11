@@ -319,6 +319,8 @@ function brandInner(sub, buttons = true) {
   ${buttons ? modeBtn() + (HAS_SETTINGS ? `<button class="hbtn" id="gear" aria-label="Settings">${ICON.gear}</button>` : '') : ''}</div>`;
 }
 const brand = kind => brandInner(KINDS[kind].sub);
+// the app's own name in a slim strip above the team lockup (team-settings build only)
+const appBar = () => CONFIG.appBar ? `<div class="appbar">${esc(APP_NAME)}</div>` : '';
 // shrink a long team name until it fits, then let it trim
 function fitBrand() {
   document.querySelectorAll('.bt-t').forEach(el => {
@@ -367,7 +369,7 @@ function renderList(kind) {
     : [t(s.chassis) && 'Chassis ' + t(s.chassis), t(s.motor) && 'Motor ' + t(s.motor)].filter(Boolean).join('  ·  ');
 
   app.innerHTML = `
-    <header class="top">${brand(kind)}${tabsHTML(kind)}</header>
+    <header class="top">${appBar()}${brand(kind)}${tabsHTML(kind)}</header>
     <main>
     ${banner('sheets')}
     ${HAS_SETTINGS && !SET.saved ? `<a class="nudge" href="#settings" id="nudge"><span><b>Make it yours</b>Set your car number, team name and colours</span>${ICON.right}</a>` : ''}
@@ -676,7 +678,7 @@ function renderCar(keepScroll) {
     <label class="chk"><input type="checkbox" data-chk="${k}" ${c.done[k] ? 'checked' : ''}><span class="box">${ICON.check}</span><span>${label}</span></label>`).join('');
 
   app.innerHTML = `
-    <header class="top">${brand('car')}${tabsHTML('car')}</header>
+    <header class="top">${appBar()}${brand('car')}${tabsHTML('car')}</header>
     <main>
     ${banner('the tracker')}
     <div id="car">
