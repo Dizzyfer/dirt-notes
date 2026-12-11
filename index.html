@@ -23,14 +23,14 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Sprint Setup</title>
 <style>
-/* Livery world: white bodywork, quiet greys, one orange accent.
+/* Livery world: white bodywork, quiet greys, one team accent.
    The loud bits (number, wordmark, stripes) live in the header only.
-   Team colours arrive at runtime from Settings. */
+   Team colours are worked out at runtime so every pair stays readable. */
 :root{
   --bg:#fafafa; --card:#fff; --raised:#f4f4f5;
   --line:rgba(23,23,23,.08); --line-2:rgba(23,23,23,.16);
-  --t1:#171717; --t2:#525252; --t3:#737373; --ph:#a3a3a3;
-  --ac:#d63d06; --ac-press:#c23500; --on-ac:#fff;  /* button fill + its text */
+  --t1:#171717; --t2:#525252; --t3:#6b6b6b; --ph:#a3a3a3;
+  --ac:#d63d06; --ac-press:#c23500; --on-ac:#fff; --ac-edge:#d63d06;  /* button fill + its text */
   --ac-text:#d63d06;                            /* accent used as text/outline on white */
   --st1:#ff4f12; --st2:#1f8be8;                 /* team stripes */
   --neg:#dc2626;
@@ -67,10 +67,10 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .brand .stripes i{position:absolute;height:12px;transform:skewX(-32deg)}
 .brand .stripes .s1{background:var(--st1);top:16px;right:10px;width:34px}
 .brand .stripes .s2{background:var(--st2);top:36px;right:2px;width:40px}
-.num{font-weight:900;font-style:italic;font-size:32px;line-height:1;color:var(--card);letter-spacing:-1px;
+.num{flex:none;font-weight:900;font-style:italic;font-size:32px;line-height:1;color:var(--card);letter-spacing:-1px;
   -webkit-text-stroke:5px var(--t1);paint-order:stroke fill;text-shadow:3px 3px 0 var(--t1)}
 .bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.1;z-index:1}
-.bt b{font-weight:900;font-style:italic;font-size:18px;letter-spacing:.2px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-t{margin:0;font-weight:900;font-style:italic;font-size:18px;line-height:1.1;letter-spacing:.2px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bt span{font-weight:400;font-size:13px;color:var(--t3)}
 
 .bar{display:flex;align-items:center;gap:8px;height:52px;padding:0 16px 0 8px}
@@ -78,13 +78,13 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   font-size:15px;font-weight:500;color:var(--t1);transition:background-color .15s var(--ease)}
 .back svg{color:var(--t3)}
 .back:active{background:var(--raised)}
-.title{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{flex:1;min-width:0;margin:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .saved{font-size:12px;color:var(--t3);white-space:nowrap}
 .saved.bad{color:var(--neg);font-weight:500}
 
 .chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chips a{flex:none;display:flex;align-items:center;height:32px;padding:0 12px;border-radius:8px;
+.chips a{flex:none;display:flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;
   text-decoration:none;color:var(--t2);background:var(--raised);font-size:13px;font-weight:500;
   transition:background-color .15s var(--ease),color .15s var(--ease)}
 .chips a:active{background:var(--press);color:var(--t1)}
@@ -103,7 +103,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;height:44px;padding:0 16px;
   font-size:15px;font-weight:500;transition:background-color .15s var(--ease),transform .15s var(--ease)}
 .btn:active{transform:scale(.98)}
-.btn.pri{width:100%;height:48px;background:var(--ac);color:var(--on-ac);font-size:16px;font-weight:600}
+.btn.pri{width:100%;height:48px;background:var(--ac);color:var(--on-ac);font-size:16px;font-weight:600;box-shadow:inset 0 0 0 1px var(--ac-edge)}
 .btn.pri:active{background:var(--ac-press)}
 .btn.sec{flex:1;background:var(--card);border:1px solid var(--line-2);color:var(--t1)}
 .btn.sec:active{background:var(--raised)}
@@ -131,10 +131,10 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .card .in{padding:12px 8px 8px}
 .card .in.pad{padding:12px}
 
-.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
 .hgrid .full{grid-column:1/-1}
 .lab{display:block;font-size:13px;line-height:16px;color:var(--t2);margin-bottom:4px}
-.tx{width:100%;height:48px;border:1px solid transparent;border-radius:8px;background:var(--raised);
+.tx{width:100%;min-width:0;height:48px;border:1px solid transparent;border-radius:8px;background:var(--raised);
   font-size:16px;padding:0 12px;color:var(--t1);font-family:inherit;
   transition:background-color .15s var(--ease),border-color .15s var(--ease)}
 textarea.tx{height:auto;min-height:96px;padding:12px;resize:vertical;line-height:22px}
@@ -182,8 +182,8 @@ select.cell:valid,input.cell:not(:placeholder-shown){background:var(--card);bord
 .boxes{display:grid;gap:4px;margin-top:8px;max-width:240px}
 .boxes i{height:8px;border-radius:2px;background:var(--raised);border:1px solid var(--line)}
 .boxes i.on{background:var(--t2);border-color:transparent}
-.iv.due .boxes i.on{background:var(--ac)}
-.btn.sm{flex:none;height:36px;padding:0 12px;font-size:14px;border-radius:8px}
+.iv.due .boxes i.on{background:var(--ac);border-color:var(--ac-edge)}
+.btn.sm{flex:none;height:40px;padding:0 12px;font-size:14px;border-radius:8px}
 .iv-btns{flex:none;display:flex;gap:8px}
 .iv-btns [data-inc]{min-width:44px;padding:0 8px;font-variant-numeric:tabular-nums}
 .btn:disabled{opacity:.4;pointer-events:none}
@@ -195,7 +195,7 @@ select.cell:valid,input.cell:not(:placeholder-shown){background:var(--card);bord
 .chk .box{flex:none;width:24px;height:24px;border-radius:6px;border:1.5px solid var(--line-2);background:var(--card);
   display:flex;align-items:center;justify-content:center;color:var(--on-ac);transition:background-color .15s var(--ease),border-color .15s var(--ease)}
 .chk .box svg{width:16px;height:16px;stroke-width:2.5;opacity:0;transition:opacity .15s var(--ease)}
-.chk input:checked + .box{background:var(--ac);border-color:var(--ac)}
+.chk input:checked + .box{background:var(--ac);border-color:var(--ac-edge)}
 .chk input:checked + .box svg{opacity:1}
 .chk input:checked ~ span:last-child{color:var(--t3)}
 .chk input:focus-visible + .box{outline:2px solid var(--ac-text);outline-offset:2px}
@@ -205,15 +205,15 @@ select.cell:valid,input.cell:not(:placeholder-shown){background:var(--card);bord
   background:var(--toast-bg);color:var(--toast-fg);border-radius:12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);
   animation:toastIn .3s var(--ease)}
 .toast span{flex:1}
-.toast button{border:0;background:var(--toast-btn);color:var(--toast-fg);font-weight:600;font-size:14px;height:36px;padding:0 16px;border-radius:8px}
+.toast button{border:0;background:var(--toast-btn);color:var(--toast-fg);font-weight:600;font-size:14px;height:40px;padding:0 16px;border-radius:8px}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 /* surface dropdowns + list filter */
 .srow{display:grid;grid-template-columns:56px repeat(3,minmax(0,1fr));gap:4px;align-items:center;padding:2px 0}
 .srow.head{padding:0 0 4px}
 .srow.head div{font-size:12px;line-height:16px;font-weight:500;text-align:center;color:var(--t3)}
 .srow span{font-size:12px;font-weight:500;color:var(--t3);text-align:center}
-.fbar{display:flex;align-items:center;justify-content:space-between;height:32px;padding:8px 16px 0;font-size:13px;color:var(--t3)}
-.fclear{border:0;background:none;font-size:13px;font-weight:500;color:var(--ac-text);padding:4px 0}
+.fbar{display:flex;align-items:center;justify-content:space-between;height:44px;padding:4px 16px 0;font-size:13px;color:var(--t3)}
+.fclear{border:0;background:none;font-size:14px;font-weight:600;color:var(--ac-text);height:40px;padding:0 8px;margin-right:-8px;border-radius:8px}
 .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 16px 0}
 .fsel{width:100%;height:40px;border-radius:8px;border:1px solid var(--line-2);background:var(--card) var(--chev) no-repeat right 6px center/14px;
   -webkit-appearance:none;appearance:none;padding:0 22px 0 8px;font-family:inherit;font-size:16px;color:var(--t2);
@@ -235,12 +235,12 @@ select.cell:valid,input.cell:not(:placeholder-shown){background:var(--card);bord
 .prev{display:flex;flex-direction:column;gap:12px}
 .prev-brand{border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .prev-row{display:flex;align-items:center;gap:12px}
-.prev-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:10px;background:var(--ac);color:var(--on-ac);font-weight:600;font-size:15px}
+.prev-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:10px;background:var(--ac);color:var(--on-ac);font-weight:600;font-size:15px;box-shadow:inset 0 0 0 1px var(--ac-edge)}
 .prev-due{font-size:14px;font-weight:600;color:var(--ac-text)}
 .photo{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-bottom:12px;background:var(--raised)}
 .photo-btn{cursor:pointer;margin:0 0 8px}
 .sw-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.sw{position:relative;width:44px;height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--c);padding:0;cursor:pointer;
+.sw{position:relative;width:44px;height:44px;border-radius:10px;border:1px solid var(--t3);background:var(--c);padding:0;cursor:pointer;
   transition:transform .15s var(--ease)}
 .sw:active{transform:scale(.94)}
 .sw.on{outline:2px solid var(--t1);outline-offset:2px}
@@ -248,7 +248,7 @@ select.cell:valid,input.cell:not(:placeholder-shown){background:var(--card);bord
 .sw-own{display:flex;align-items:center;justify-content:center;background:var(--raised);color:var(--t2)}
 .sw-own input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 /* export */
-.exp{flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 10px;border:1px solid var(--line-2);border-radius:8px;
+.exp{flex:none;display:flex;align-items:center;gap:4px;height:40px;padding:0 10px;border:1px solid var(--line-2);border-radius:8px;
   background:var(--card);font-size:14px;font-weight:500;color:var(--t1);transition:background-color .15s var(--ease)}
 .exp svg{width:16px;height:16px;color:var(--ac-text)}
 .exp:active{background:var(--raised)}
@@ -272,35 +272,52 @@ select.cell:valid,input.cell:not(:placeholder-shown){background:var(--card);bord
 .hbtn svg{width:20px;height:20px}
 .hbtn:active{background:var(--raised)}
 .hbtn + .hbtn{margin-left:-10px}
+.num.n3{font-size:28px}.num.n4{font-size:23px;-webkit-text-stroke-width:4px;text-shadow:2px 2px 0 var(--t1)}
+main{display:block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.crash{margin:24px 16px}
+.tabs button{min-width:0;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{flex-wrap:wrap}
+.tools .btn{min-width:min(100%,120px)}
+@media (max-width:240px){ .back .lbl{display:none} .bar{padding-left:4px} .tabs{margin:0 8px 12px} .actions,.tools,.list,.hint{padding-left:8px;padding-right:8px} .btn{padding:0 10px} }
+@media (max-width:359px){
+  .exp .lbl{display:none} .exp{padding:0 10px}
+  .brand{padding-left:12px;gap:8px} .brand .stripes{width:36px}
+  .brand .stripes .s1{width:24px} .brand .stripes .s2{width:30px}
+  .bar{padding-right:8px;gap:4px} .back{padding:0 4px}
+}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
 
+
 <script>
 /* =========================================================
-   Sprint Setup: setup sheets, motor and car maintenance for any team.
-   Team number, name and colours come from Settings. Single-file, offline.
-   Data lives in this browser's localStorage. Backup = JSON file.
+   Sprint Setup: setup sheets, motor and car maintenance for any sprint car team. Number, team name and colours come from Settings.
+   Single file, works offline. Data lives in this browser's
+   localStorage. Backup = JSON file.
    ========================================================= */
+const CONFIG = {"id": "sprint-setup", "name": "Sprint Setup", "settings": true, "keys": {"sheets": "ssu.sheets.v1", "car": "ssu.car.v1", "settings": "ssu.settings.v1", "mode": "ssu.mode"}, "others": {"kfm-setup": "KF Motorsports"}};
+const APP_NAME = CONFIG.name;
+const HAS_SETTINGS = !!CONFIG.settings;
+// own storage names: other apps live at the same web address
+const STORE = CONFIG.keys.sheets, CAR_KEY = CONFIG.keys.car, SET_KEY = CONFIG.keys.settings, MODE_KEY = CONFIG.keys.mode;
 
 /* lucide line icons, one size, one stroke */
 const ICON = {
-  left:  '<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
-  right: '<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
-  plus:  '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
-  check: '<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
-  moon:  '<svg class="i" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
-  sun:   '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
-  download: '<svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
-  file:  '<svg class="i" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg>',
-  grid:  '<svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>',
-  gear:  '<svg class="i" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
-  image: '<svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>',
+  left:  '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
+  right: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
+  plus:  '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  moon:  '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+  sun:   '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+  download: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
+  file:  '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg>',
+  grid:  '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>',
+  gear:  '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+  image: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>',
 };
-const APP_NAME = 'Sprint Setup';
-// own storage names: other apps live at the same web address
-const STORE = 'ssu.sheets.v1';
 const SESS = ['T/T', 'H1', 'H2', 'Feature'];
 
 /* Build a dropdown list from a range. signed = show + on positives. */
@@ -384,27 +401,6 @@ const HEAD = [
   { k: 'headers', l: 'Headers', full: 1 },
 ];
 
-/* ---------- storage ---------- */
-let storageOK = true;
-function loadAll() {
-  try { return JSON.parse(localStorage.getItem(STORE) || '{}'); }
-  catch (e) { storageOK = false; return {}; }
-}
-let DB = loadAll();
-function persist() {
-  try { localStorage.setItem(STORE, JSON.stringify(DB)); storageOK = true; return true; }
-  catch (e) { storageOK = false; return false; }
-}
-try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-
-/* ---------- helpers ---------- */
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-const dmy = iso => iso ? iso.split('-').reverse().join('/') : 'No date';
-function sheetName(s) {
-  const parts = [s.date ? dmy(s.date) : '', s.track, s.event].map(x => (x || '').trim()).filter(Boolean);
-  return parts.length ? parts.join(' · ') : 'Untitled sheet';
-}
 /* ---------- motor maintenance sheet (from his weekly record) ---------- */
 const CYL = ['1', '3', '5', '7', '2', '4', '6', '8'];
 const MOTOR_HEAD = [
@@ -430,37 +426,208 @@ const KINDS = {
   motor: { tab: 'Motor', sub: 'Motor maintenance', add: 'New motor record', noun: 'motor record' },
   car:   { tab: 'Car', sub: 'Car maintenance' },
 };
-const kindOf = s => (s.type && KINDS[s.type]) ? s.type : 'setup';
+const has = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
+const kindOf = s => s.type === 'motor' ? 'motor' : 'setup';
 
+/* ---------- text and value cleaning: everything stored or restored goes through here ---------- */
+const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const BIDI = /[‪-‮⁦-⁩]/g;
+const BAD = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+function clean(x, max) {
+  let s = typeof x === 'string' ? x : typeof x === 'number' && Number.isFinite(x) ? String(x) : '';
+  s = s.replace(BAD, '').replace(BIDI, '');
+  if (s.length > max) s = s.slice(0, max).replace(/[\uD800-\uDBFF]$/, '');
+  return s;
+}
+const DATE_RE = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const validDate = d => typeof d === 'string' && DATE_RE.test(d) && +d.slice(0, 4) >= 1900;
+const ID_RE = /^s[a-z0-9]{4,30}$/;
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+const ts = x => Number.isFinite(x) && x > 0 ? Math.min(Math.floor(x), Date.now() + 864e5) : 0;
+const LIMIT = { track: 80, event: 80, chassis: 80, motor: 80, headers: 80, notes: 10000 };
+const LAPS = ['meetlaps', 'overlaps'];
+const digits = x => clean(x, 40).replace(/\D/g, '').slice(0, 6);
+
+// every setup key, with its row, so restore and load only keep what the app knows
+const SETUP_ROWS = {};
+SECTIONS.forEach(sec => sec.rows.forEach(r => {
+  if (r.cols) r.cols.forEach(c => { SETUP_ROWS[sec.id + '.' + c.k] = c; });
+  else SETUP_ROWS[sec.id + '.' + r.k] = r;
+}));
+const cellMax = r => r.long === 2 ? 2000 : r.long ? 200 : 40;
+const MOTOR_KEYS = {};
+MOTOR_TABLES.forEach(t => t.cols.forEach(c => CYL.forEach(n => { MOTOR_KEYS[c.k + '.' + n] = c; })));
+
+const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8).padEnd(6, '0');
+function sanitizeSheet(s) {
+  if (!isObj(s) || !isObj(s.v)) return null;
+  if (s.type != null && s.type !== 'setup' && s.type !== 'motor') return null;
+  const type = s.type === 'motor' ? 'motor' : 'setup';
+  const o = {
+    id: typeof s.id === 'string' && ID_RE.test(s.id) ? s.id : newId(),
+    type, date: validDate(s.date) ? s.date : '',
+    track: clean(s.track, 80), event: clean(s.event, 80), chassis: clean(s.chassis, 80),
+    motor: clean(s.motor, 80), headers: clean(s.headers, 80), notes: clean(s.notes, 10000),
+    v: {}, created: ts(s.created), updated: ts(s.updated),
+  };
+  if (type === 'motor') { o.meetlaps = digits(s.meetlaps); o.overlaps = digits(s.overlaps); }
+  if (s.fresh === true) o.fresh = true;
+  if (type === 'setup') {
+    for (const [k, r] of Object.entries(SETUP_ROWS)) {
+      if (!has(s.v, k) || !Array.isArray(s.v[k])) continue;
+      const a = [0, 1, 2, 3].map(i => { const x = clean(s.v[k][i], cellMax(r)); return r.o ? (r.o.includes(x) ? x : '') : x; });
+      if (a.some(Boolean)) o.v[k] = a;
+    }
+  } else {
+    for (const k of Object.keys(MOTOR_KEYS)) {
+      if (!has(s.v, k)) continue;
+      const x = clean(s.v[k], 40);
+      if (x) o.v[k] = x;
+    }
+  }
+  return o;
+}
+
+/* ---------- storage ---------- */
+// storeErr: null when saving works, 'full' when the phone ran out of room, 'blocked' when the browser refuses
+let storeErr = null;
+const canRead = (() => { try { localStorage.getItem(STORE); return true; } catch (e) { storeErr = 'blocked'; return false; } })();
+const isQuota = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+function writeKey(key, str) {
+  try { localStorage.setItem(key, str); storeErr = null; return true; }
+  catch (e) { storeErr = isQuota(e) ? 'full' : 'blocked'; return false; }
+}
+function readJSON(key) {
+  if (!canRead) return null;
+  try { const t = localStorage.getItem(key); return t ? JSON.parse(t) : null; } catch (e) { return null; }
+}
+function loadAll() {
+  const data = readJSON(STORE), out = {};
+  if (data && typeof data === 'object') for (const s of Object.values(data)) {
+    const c = sanitizeSheet(s);
+    if (c && !has(out, c.id)) out[c.id] = c;
+  }
+  return out;
+}
+let DB = loadAll();
+// read what's stored now (another tab may have saved), change one sheet, write it back
+function saveSheet(s) {
+  const all = canRead ? loadAll() : DB;
+  all[s.id] = s;
+  const ok = writeKey(STORE, JSON.stringify(all));
+  DB = all;
+  return ok;
+}
+function removeSheet(id) {
+  const all = canRead ? loadAll() : DB;
+  delete all[id];
+  const ok = writeKey(STORE, JSON.stringify(all));
+  DB = all;
+  return ok;
+}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const dmy = iso => validDate(iso) ? iso.split('-').reverse().join('/') : 'No date';
+function sheetName(s) {
+  const parts = [validDate(s.date) ? dmy(s.date) : '', s.track, s.event].map(x => (x || '').trim()).filter(Boolean);
+  return parts.length ? parts.join(' · ') : 'Untitled sheet';
+}
 function newSheet(type) {
-  const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  return { id, type, date: todayISO(), track: '', event: '', notes: '', v: {}, created: Date.now(), updated: Date.now() };
+  const now = Date.now();
+  const s = { id: newId(), type, date: todayISO(), track: '', event: '', chassis: '', motor: '', headers: '', notes: '', v: {}, created: now, updated: now, fresh: true };
+  if (type === 'motor') { s.meetlaps = ''; s.overlaps = ''; }
+  return s;
 }
 function isBlank(s) {
-  const skip = ['id', 'type', 'date', 'created', 'updated', 'v'];
-  return !Object.entries(s).some(([k, x]) => !skip.includes(k) && x) &&
+  return !['track', 'event', 'chassis', 'motor', 'headers', 'notes', 'meetlaps', 'overlaps'].some(k => (s[k] || '').trim()) &&
     !Object.values(s.v).some(a => Array.isArray(a) ? a.some(Boolean) : a);
 }
+// a sheet opened with New and never touched isn't kept; one the user edited (even just the date) is
+function dropIfUntouched(id) {
+  const s = has(DB, id) ? DB[id] : null;
+  if (s && s.fresh && isBlank(s)) removeSheet(id);
+}
+// clear out untouched sheets left behind by a closed app (older than a day, so an open tab isn't robbed)
+Object.values(DB).forEach(s => { if (s.fresh && isBlank(s) && s.created < Date.now() - 864e5) removeSheet(s.id); });
+
+const banner = what => storeErr === 'blocked'
+  ? `<div class="warn" role="alert">This browser is blocking storage, so ${what} won't be kept. Hit Backup before you close the page.</div>`
+  : storeErr === 'full'
+  ? `<div class="warn" role="alert">This phone's storage for the app is full, so the last change wasn't saved. Delete sheets you don't need${HAS_SETTINGS ? ' or the team photo' : ''}, then Backup.</div>`
+  : '';
 
 /* ---------- routing (hash, so phone back button works) ---------- */
 const app = document.getElementById('app');
+let VIEW = null, CUR = null, lastOpened = null, creating = false, pushedFrom = null, backTo = '#list=setup';
+// open a screen on top of this one, so Back returns here
+function go(hash) { pushedFrom = location.hash || '#list=setup'; location.hash = hash; }
+// leave this screen: step back if we came from there, otherwise swap to it without piling up history
+function navBack(fallback) {
+  const from = pushedFrom; pushedFrom = null;
+  if (from === fallback) history.back();
+  else location.replace(fallback);
+}
 function route() {
-  const m = location.hash.match(/^#s=(.+)$/);
-  if (m && DB[m[1]]) return renderEditor(DB[m[1]]);
-  if (location.hash === '#settings') return renderSettings();
-  const l = location.hash.match(/^#list=(\w+)$/);
-  backTo = '#list=' + (l && KINDS[l[1]] ? l[1] : 'setup');
-  renderList(l && KINDS[l[1]] ? l[1] : 'setup');
+  closeModal(false);
+  clearToast();
+  creating = false;
+  flush();
+  const m = location.hash.match(/^#s=([^&#]+)$/), id = m ? m[1] : null;
+  if (lastOpened && lastOpened !== id) dropIfUntouched(lastOpened);
+  lastOpened = null; CUR = null;
+  try {
+    if (m) {
+      if (!has(DB, id)) return location.replace('#list=setup');
+      return renderEditor(DB[id]);
+    }
+    if (HAS_SETTINGS && location.hash === '#settings') return renderSettings();
+    const l = location.hash.match(/^#list=(\w+)$/);
+    const kind = l && has(KINDS, l[1]) ? l[1] : 'setup';
+    backTo = '#list=' + kind;
+    renderList(kind);
+  } catch (e) { renderCrash(e); }
 }
 window.addEventListener('hashchange', route);
 
-// longer team names step down a size before they get trimmed
-const fitSize = t => t.length <= 9 ? 18 : t.length <= 12 ? 15 : 13;
-const brandInner = (sub, gear = true) => `<div class="brand"><div class="num">${esc(SET.number || '00')}</div>
-  <div class="bt"><b style="font-size:${fitSize(SET.team || 'Your team')}px">${esc(SET.team || 'Your team')}</b><span>${sub}</span></div>
-  <div class="stripes"><i class="s1"></i><i class="s2"></i></div>
-  ${gear ? `<button class="hbtn" id="mode" aria-label="${isDark() ? 'Switch to light mode' : 'Switch to dark mode'}">${isDark() ? ICON.sun : ICON.moon}</button><a class="hbtn" href="#settings" aria-label="Settings">${ICON.gear}</a>` : ''}</div>`;
+function renderCrash(e) {
+  try { console.error(e); } catch (_) {}
+  VIEW = 'crash'; CUR = null;
+  app.innerHTML = `<main><div class="warn crash" role="alert">Something in the saved data stopped this screen opening. Your other sheets are safe. Hit Backup to keep a copy.</div>
+    <div class="actions"><button class="btn pri" id="home">Back to setup sheets</button></div>
+    <div class="tools"><button class="btn sec" id="bk">Backup</button></div></main>`;
+  app.querySelector('#home').onclick = () => { if (location.hash === '#list=setup') { try { renderList('setup'); } catch (_) {} } else location.replace('#list=setup'); };
+  app.querySelector('#bk').onclick = backup;
+}
+
+/* ---------- header lockup ---------- */
+const modeBtn = () => `<button class="hbtn" id="mode" aria-label="${isDark() ? 'Switch to light mode' : 'Switch to dark mode'}">${isDark() ? ICON.sun : ICON.moon}</button>`;
+function brandInner(sub, buttons = true) {
+  const num = SET.number || '00', n = Math.min(4, Math.max(2, [...num].length));
+  return `<div class="brand"><div class="num n${n}">${esc(num)}</div>
+  <div class="bt"><h1 class="bt-t"><span class="vh">${esc(num)} </span>${esc(SET.team || 'Your team')}</h1><span>${esc(sub)}</span></div>
+  <div class="stripes" aria-hidden="true"><i class="s1"></i><i class="s2"></i></div>
+  ${buttons ? modeBtn() + (HAS_SETTINGS ? `<button class="hbtn" id="gear" aria-label="Settings">${ICON.gear}</button>` : '') : ''}</div>`;
+}
 const brand = kind => brandInner(KINDS[kind].sub);
+// shrink a long team name until it fits, then let it trim
+function fitBrand() {
+  document.querySelectorAll('.bt-t').forEach(el => {
+    let s = 18; el.style.fontSize = s + 'px';
+    while (el.scrollWidth > el.clientWidth + 1 && s > 12) { s--; el.style.fontSize = s + 'px'; }
+  });
+}
+let fitT; window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitBrand, 100); });
+const tabsHTML = kind => `<nav class="tabs" aria-label="Sections">${Object.entries(KINDS).map(([k, x]) =>
+  `<button data-kind="${k}" class="${k === kind ? 'on' : ''}"${k === kind ? ' aria-current="page"' : ''}>${x.tab}</button>`).join('')}</nav>`;
+function wireTop() {
+  app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => location.replace('#list=' + b.dataset.kind));
+  const g = app.querySelector('#gear');
+  if (g) g.onclick = () => go('#settings');
+  fitBrand();
+}
 
 /* ---------- list view ---------- */
 const FILT = { cond: '', grip: '', lane: '' };
@@ -470,11 +637,8 @@ function matchSessions(s) {
   if (!on.length) return null;
   return SESS.filter((x, i) => on.every(c => ((s.v['trk.' + c.k] || [])[i] || '') === FILT[c.k]));
 }
-let lastOpened = null;
 function renderList(kind) {
-  // drop a sheet that was opened and never filled in
-  if (lastOpened && DB[lastOpened] && isBlank(DB[lastOpened])) { delete DB[lastOpened]; persist(); }
-  lastOpened = null; CUR = null;
+  VIEW = kind === 'car' ? 'car' : 'list';
   if (kind === 'car') return renderCar();
 
   const K = KINDS[kind];
@@ -483,23 +647,23 @@ function renderList(kind) {
   const filtering = kind === 'setup' && COND.some(c => FILT[c.k]);
   const hits = new Map(all.map(s => [s.id, kind === 'setup' ? matchSessions(s) : null]));
   const sheets = filtering ? all.filter(s => hits.get(s.id).length) : all;
-  const filterBar = kind === 'setup' && all.length ? `
-    <div class="fbar"><span>Filter by track</span>${filtering ? '<button class="fclear" id="fclear">Clear</button>' : ''}</div>
-    <div class="filters">${COND.map(c => `<select class="fsel${FILT[c.k] ? ' on' : ''}" data-f="${c.k}" aria-label="Filter by ${c.l.toLowerCase()}">
+  const filterBar = kind === 'setup' && (all.length || filtering) ? `
+    <div class="fbar"><span id="flab">Filter by track</span>${filtering ? '<button class="fclear" id="fclear">Clear</button>' : ''}</div>
+    <div class="filters" role="group" aria-labelledby="flab">${COND.map(c => `<select class="fsel${FILT[c.k] ? ' on' : ''}" data-f="${c.k}" aria-label="Filter by ${c.l.toLowerCase()}">
       <option value="">${c.l}</option>${c.o.map(o => `<option${FILT[c.k] === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`).join('')}</div>` : '';
   const countLine = filtering
     ? `${sheets.length} of ${all.length} ${K.noun}s match. A match means one session had all of these.`
     : `${all.length} ${K.noun}${all.length === 1 ? '' : 's'} on this phone. Backup saves every tab.`;
+  const t = x => (x || '').trim();
   const meta = s => kind === 'motor'
-    ? [s.motor && 'Motor ' + s.motor, s.meetlaps && s.meetlaps + ' laps this meeting', s.overlaps && s.overlaps + ' overall'].filter(Boolean).join('  ·  ')
-    : [s.chassis && 'Chassis ' + s.chassis, s.motor && 'Motor ' + s.motor].filter(Boolean).join('  ·  ');
+    ? [t(s.motor) && 'Motor ' + t(s.motor), s.meetlaps && s.meetlaps + ' laps this meeting', s.overlaps && s.overlaps + ' overall'].filter(Boolean).join('  ·  ')
+    : [t(s.chassis) && 'Chassis ' + t(s.chassis), t(s.motor) && 'Motor ' + t(s.motor)].filter(Boolean).join('  ·  ');
 
   app.innerHTML = `
-    <div class="top">${brand(kind)}
-      <div class="tabs">${Object.entries(KINDS).map(([k, x]) => `<button data-kind="${k}" class="${k === kind ? 'on' : ''}">${x.tab}</button>`).join('')}</div>
-    </div>
-    ${storageOK ? '' : '<div class="warn">This browser is blocking storage, so sheets won\'t be kept. Hit Backup before you close the page.</div>'}
-    ${SET.saved ? '' : `<a class="nudge" href="#settings"><span><b>Make it yours</b>Set your car number, team name and colours</span>${ICON.right}</a>`}
+    <header class="top">${brand(kind)}${tabsHTML(kind)}</header>
+    <main>
+    ${banner('sheets')}
+    ${HAS_SETTINGS && !SET.saved ? `<a class="nudge" href="#settings" id="nudge"><span><b>Make it yours</b>Set your car number, team name and colours</span>${ICON.right}</a>` : ''}
     <div class="actions"><button class="btn pri" id="new">${ICON.plus}${K.add}</button></div>
     <div class="tools">
       <button class="btn sec" id="bk">Backup</button>
@@ -507,166 +671,197 @@ function renderList(kind) {
       <input type="file" id="file" accept="application/json,.json" hidden>
     </div>
     ${filterBar}
-    <div class="hint">${countLine}</div>
+    <div class="hint" role="status">${countLine}</div>
     <div class="list">
       ${sheets.length ? sheets.map(s => `
-        <button class="item" data-id="${s.id}"><div class="body">
-          <div class="d">${esc(s.date ? dmy(s.date) : 'No date')}</div>
-          <div class="n">${esc([s.track, s.event].filter(Boolean).join(' · ') || 'No track or event yet')}</div>
+        <button class="item" data-id="${esc(s.id)}"><div class="body">
+          <div class="d">${esc(dmy(s.date))}</div>
+          <div class="n">${esc([t(s.track), t(s.event)].filter(Boolean).join(' · ') || 'No track or event yet')}</div>
           <div class="m">${esc(meta(s))}</div>
           ${filtering ? `<div class="match">Matched: ${hits.get(s.id).join(', ')}</div>` : ''}
         </div>${ICON.right}</button>`).join('')
       : `<div class="empty">${filtering ? 'No setup sheets match these conditions' : `No ${K.noun}s yet`}</div>`}
-    </div>`;
+    </div></main>`;
 
-  app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => location.replace('#list=' + b.dataset.kind));
-  app.querySelectorAll('.fsel').forEach(f => f.onchange = () => { FILT[f.dataset.f] = f.value; renderList(kind); });
+  wireTop();
+  const nudge = app.querySelector('#nudge');
+  if (nudge) nudge.onclick = e => { e.preventDefault(); go('#settings'); };
+  app.querySelectorAll('.fsel').forEach(f => f.onchange = () => {
+    FILT[f.dataset.f] = f.value; renderList(kind);
+    app.querySelector(`.fsel[data-f="${f.dataset.f}"]`)?.focus();
+  });
   const fc = app.querySelector('#fclear');
-  if (fc) fc.onclick = () => { COND.forEach(c => FILT[c.k] = ''); renderList(kind); };
+  if (fc) fc.onclick = () => { COND.forEach(c => FILT[c.k] = ''); renderList(kind); app.querySelector('.fsel')?.focus(); };
   app.querySelector('#new').onclick = () => {
-    const s = newSheet(kind); DB[s.id] = s; persist(); location.hash = 's=' + s.id;
+    if (creating) return;                         // a quick double tap makes one sheet, not two
+    creating = true;
+    const s = newSheet(kind); saveSheet(s); go('#s=' + s.id);
   };
-  app.querySelectorAll('.item').forEach(b => b.onclick = () => location.hash = 's=' + b.dataset.id);
+  app.querySelectorAll('.item').forEach(b => b.onclick = () => go('#s=' + b.dataset.id));
   app.querySelector('#bk').onclick = backup;
   const f = app.querySelector('#file');
-  app.querySelector('#rs').onclick = () => f.click();
+  app.querySelector('#rs').onclick = () => { f.value = ''; f.click(); };
   f.onchange = () => f.files[0] && restore(f.files[0], kind);
-  window.scrollTo(0, 0);
 }
 
 /* ---------- editor shell, shared by both sheet types ---------- */
 function headHTML(defs, s) {
-  return `<section class="card" id="sec-info"><h2>Event</h2><div class="in pad"><div class="hgrid">
-    ${defs.map(h => `<div class="${h.full ? 'full' : ''}"><label class="lab" for="h-${h.k}">${h.l}</label>
-      <input class="tx" id="h-${h.k}" ${h.type ? `type="${h.type}"` : 'placeholder=" "'} ${h.num ? `inputmode="${h.num}"` : ''} data-h="${h.k}" value="${esc(s[h.k])}"></div>`).join('')}
+  return `<section class="card" id="sec-info" aria-labelledby="h-info"><h2 id="h-info">Event</h2><div class="in pad"><div class="hgrid">
+    ${defs.map(h => {
+      const attrs = h.type === 'date' ? 'type="date" min="1900-01-01" max="9999-12-31"'
+        : h.num ? `placeholder=" " inputmode="${h.num}" pattern="[0-9]*" maxlength="6"` : `placeholder=" " maxlength="${LIMIT[h.k] || 80}"`;
+      return `<div class="${h.full ? 'full' : ''}"><label class="lab" for="h-${h.k}">${h.l}</label>
+      <input class="tx" id="h-${h.k}" ${attrs} data-h="${h.k}" value="${esc(s[h.k])}"></div>`; }).join('')}
   </div></div></section>`;
 }
-function shell(s, chips, body) {
+function shell(s, chips, body, keepScroll) {
   const K = KINDS[kindOf(s)];
   app.innerHTML = `
-    <div class="top">
-      <div class="bar"><button class="back" id="back">${ICON.left}${K.tab}</button>
-        <div class="title" id="ttl">${esc(sheetName(s))}</div>
-        <div class="saved${storageOK ? '' : ' bad'}" id="sv">${storageOK ? 'Saved' : 'Not saving'}</div>
-        ${kindOf(s) === 'setup' ? `<button class="exp" id="exp">${ICON.download}Export</button>` : ''}</div>
-      <nav class="chips">${chips.map(([id, l]) => `<a href="#" data-to="${id}">${l}</a>`).join('')}</nav>
-    </div>
+    <header class="top">
+      <div class="bar"><button class="back" id="back" aria-label="Back to ${K.tab.toLowerCase()} list">${ICON.left}<span class="lbl">${K.tab}</span></button>
+        <h1 class="title" id="ttl">${esc(sheetName(s))}</h1>
+        <div class="saved${storeErr ? ' bad' : ''}" id="sv" role="status">${storeErr ? 'Not saving' : 'Saved'}</div>
+        ${kindOf(s) === 'setup' ? `<button class="exp" id="exp" aria-haspopup="dialog">${ICON.download}<span class="lbl">Export</span></button>` : ''}</div>
+      <nav class="chips" aria-label="Jump to">${chips.map(([id, l]) => `<a href="#" data-to="${id}">${l}</a>`).join('')}</nav>
+    </header>
+    <main>${banner('changes')}
     ${body}
-    <div class="foot"><button class="btn del" id="del">Delete this ${K.noun}</button></div>`;
+    <div class="foot"><button class="btn del" id="del">Delete this ${K.noun}</button></div></main>`;
 
-  CUR = s; lastOpened = s.id;
+  VIEW = 'editor'; CUR = s; lastOpened = s.id;
   const ex = app.querySelector('#exp');
   if (ex) ex.onclick = () => openExport(s);
   const home = '#list=' + kindOf(s);
-  app.querySelector('#back').onclick = () => { flush(); location.hash = home; };
+  app.querySelector('#back').onclick = () => { flush(); navBack(home); };
   app.querySelectorAll('.chips a').forEach(a => a.onclick = e => {
     e.preventDefault();
-    document.getElementById('sec-' + a.dataset.to).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const sec = document.getElementById('sec-' + a.dataset.to);
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    sec.querySelector('input,select,textarea')?.focus({ preventScroll: true });
   });
   app.querySelector('#del').onclick = () => {
     if (confirm('Delete "' + sheetName(s) + '"? This can\'t be undone.')) {
-      delete DB[s.id]; persist(); lastOpened = null; location.hash = home;
+      clearTimeout(saveT); dirty = false;
+      removeSheet(s.id); lastOpened = null; CUR = null;
+      navBack(home);
     }
   };
-  window.scrollTo(0, 0);
+  if (!keepScroll) window.scrollTo(0, 0);
 }
-function renderEditor(s) { kindOf(s) === 'motor' ? renderMotor(s) : renderSetup(s); }
+function renderEditor(s, keepScroll) { kindOf(s) === 'motor' ? renderMotor(s, keepScroll) : renderSetup(s, keepScroll); }
 
 /* ---------- setup sheet editor ---------- */
 function cellHTML(key, i, row, val) {
   if (row.o) {
     return `<select class="cell" required data-k="${key}" data-i="${i}" aria-label="${esc(row.l)} ${SESS[i]}">
-      <option value=""></option>${row.o.map(o => `<option value="${o}"${o === val ? ' selected' : ''}>${o.replace('-', '\u2212')}</option>`).join('')}</select>`;
+      <option value=""></option>${row.o.map(o => `<option value="${esc(o)}"${o === val ? ' selected' : ''}>${esc(o.replace('-', '−'))}</option>`).join('')}</select>`;
   }
-  return `<input class="cell" placeholder="–" data-k="${key}" data-i="${i}" value="${esc(val)}" aria-label="${esc(row.l)} ${SESS[i]}">`;
+  return `<input class="cell" placeholder="–" maxlength="40" data-k="${key}" data-i="${i}" value="${esc(val)}" aria-label="${esc(row.l)} ${SESS[i]}">`;
 }
-function renderSetup(s) {
+function renderSetup(s, keepScroll) {
   const v = s.v;
-  const get = (k, i) => (v[k] || [])[i] || '';
+  const get = (k, i) => (has(v, k) && v[k][i]) || '';
   const sections = SECTIONS.map(sec => {
     const grid = sec.rows.filter(r => !r.long && !r.cols);
     const long = sec.rows.filter(r => r.long || r.cols);
     const gridHTML = grid.length ? `
-      <div class="row head"><div></div>${SESS.map(x => `<div>${x}</div>`).join('')}</div>
+      <div class="row head" aria-hidden="true"><div></div>${SESS.map(x => `<div>${x}</div>`).join('')}</div>
       ${grid.map(r => { const k = sec.id + '.' + r.k; return `
         <div class="row"><div class="rl">${esc(r.l)}</div>
         ${[0, 1, 2, 3].map(i => cellHTML(k, i, r, get(k, i))).join('')}</div>`; }).join('')}` : '';
     const longHTML = long.map(r => { const k = sec.id + '.' + r.k; return r.cols ? `
       <div class="long"><div class="rl">${esc(r.l)}</div>
-      <div class="srow head"><div></div>${r.cols.map(c => `<div>${c.l}</div>`).join('')}</div>
+      <div class="srow head" aria-hidden="true"><div></div>${r.cols.map(c => `<div>${c.l}</div>`).join('')}</div>
       ${SESS.map((x, i) => `<div class="srow"><span>${x}</span>
         ${r.cols.map(c => cellHTML(sec.id + '.' + c.k, i, c, get(sec.id + '.' + c.k, i))).join('')}</div>`).join('')}
       </div>` : `
       <div class="long"><div class="rl">${esc(r.l)}</div>
       ${SESS.map((x, i) => `<div class="lr"><span>${x}</span>${r.long === 2
-        ? `<textarea class="tx" placeholder=" " data-k="${k}" data-i="${i}" aria-label="${esc(r.l)} ${x}">${esc(get(k, i))}</textarea>`
-        : `<input class="tx" placeholder=" " data-k="${k}" data-i="${i}" value="${esc(get(k, i))}" aria-label="${esc(r.l)} ${x}">`}</div>`).join('')}
+        ? `<textarea class="tx" placeholder=" " maxlength="2000" data-k="${k}" data-i="${i}" aria-label="${esc(r.l)} ${x}">${esc(get(k, i))}</textarea>`
+        : `<input class="tx" placeholder=" " maxlength="200" data-k="${k}" data-i="${i}" value="${esc(get(k, i))}" aria-label="${esc(r.l)} ${x}">`}</div>`).join('')}
       </div>`; }).join('');
-    return `<section class="card${sec.alt ? ' alt' : ''}" id="sec-${sec.id}"><h2>${sec.name}</h2>
+    return `<section class="card${sec.alt ? ' alt' : ''}" id="sec-${sec.id}" aria-labelledby="h-${sec.id}"><h2 id="h-${sec.id}">${sec.name}</h2>
       <div class="in">${longHTML}${long.length && grid.length ? '<div class="sub"></div>' : ''}${gridHTML}</div></section>`;
   }).join('');
 
   shell(s, [['info', 'Event'], ...SECTIONS.map(x => [x.id, x.short]), ['notes', 'Notes']], `
     ${headHTML(HEAD, s)}
     ${sections}
-    <section class="card alt" id="sec-notes"><h2>Notes</h2><div class="in pad">
-      <textarea class="tx" placeholder=" " data-h="notes" rows="5" aria-label="Notes">${esc(s.notes)}</textarea></div></section>`);
+    <section class="card alt" id="sec-notes" aria-labelledby="h-notes"><h2 id="h-notes">Notes</h2><div class="in pad">
+      <textarea class="tx" placeholder=" " maxlength="10000" data-h="notes" rows="5" aria-label="Notes">${esc(s.notes)}</textarea></div></section>`, keepScroll);
 }
 
 /* ---------- motor maintenance editor ---------- */
-function renderMotor(s) {
+function renderMotor(s, keepScroll) {
   const v = s.v;
   const tables = MOTOR_TABLES.map(t => {
     const tpl = '40px ' + t.cols.map(c => c.w ? 'minmax(0,2fr)' : 'minmax(0,1fr)').join(' ');
-    return `<section class="card${t.alt ? ' alt' : ''}" id="sec-${t.id}"><h2>${t.name}</h2><div class="in">
-      <div class="mrow head" style="grid-template-columns:${tpl}"><div>Cyl</div>${t.cols.map(c => `<div>${c.l}</div>`).join('')}</div>
+    return `<section class="card${t.alt ? ' alt' : ''}" id="sec-${t.id}" aria-labelledby="h-${t.id}"><h2 id="h-${t.id}">${t.name}</h2><div class="in">
+      <div class="mrow head" style="grid-template-columns:${tpl}" aria-hidden="true"><div>Cyl</div>${t.cols.map(c => `<div>${c.l}</div>`).join('')}</div>
       ${CYL.map(n => `<div class="mrow" style="grid-template-columns:${tpl}"><div class="cyl">${n}</div>
-        ${t.cols.map(c => { const k = c.k + '.' + n; return `<input class="cell${c.w ? ' l' : ''}" placeholder="–"
-          ${c.num ? `inputmode="${c.num}"` : ''} data-k="${k}" value="${esc(v[k])}" aria-label="${c.l} cylinder ${n}">`; }).join('')}</div>`).join('')}
+        ${t.cols.map(c => { const k = c.k + '.' + n; return `<input class="cell${c.w ? ' l' : ''}" placeholder="–" maxlength="40"
+          ${c.num ? `inputmode="${c.num}"` : ''} data-k="${k}" value="${esc(has(v, k) ? v[k] : '')}" aria-label="${c.l} cylinder ${n}">`; }).join('')}</div>`).join('')}
     </div></section>`;
   }).join('');
 
   shell(s, [['info', 'Event'], ['valves', 'Valves'], ['springs', 'Springs'], ['plugs', 'Plugs'], ['notes', 'Comments']], `
     ${headHTML(MOTOR_HEAD, s)}
     ${tables}
-    <section class="card" id="sec-notes"><h2>General comments</h2><div class="in pad">
-      <textarea class="tx" placeholder=" " data-h="notes" rows="5" aria-label="General comments">${esc(s.notes)}</textarea></div></section>`);
+    <section class="card" id="sec-notes" aria-labelledby="h-notes"><h2 id="h-notes">General comments</h2><div class="in pad">
+      <textarea class="tx" placeholder=" " maxlength="10000" data-h="notes" rows="5" aria-label="General comments">${esc(s.notes)}</textarea></div></section>`, keepScroll);
 }
 
 /* ---------- one edit handler for whichever sheet is open ---------- */
-let CUR = null, saveT, dirty = false;
+let saveT, dirty = false, warnedFull = false;
 function onEdit(e) {
   const s = CUR, el = e.target;
-  if (!s || !app.contains(el)) return;
-  if (el.dataset.h) s[el.dataset.h] = el.value;
-  else if (el.dataset.k) {
-    if (el.dataset.i === undefined) s.v[el.dataset.k] = el.value;
+  if (!s || VIEW !== 'editor' || !app.contains(el)) return;
+  if (el.dataset.h) {
+    const k = el.dataset.h;
+    let v = el.value;
+    if (k === 'date') { if (v && !validDate(v)) return; }
+    else if (LAPS.includes(k)) { const d = v.replace(/\D/g, '').slice(0, 6); if (d !== v) el.value = d; v = d; }
+    else v = clean(v, LIMIT[k] || 80);
+    if (s[k] === v) return;
+    s[k] = v;
+  } else if (el.dataset.k) {
+    const key = el.dataset.k;
+    if (el.dataset.i === undefined) { if (!has(MOTOR_KEYS, key)) return; s.v[key] = clean(el.value, 40); }
     else {
-      const arr = s.v[el.dataset.k] || (s.v[el.dataset.k] = ['', '', '', '']);
-      arr[+el.dataset.i] = el.value;
+      const row = SETUP_ROWS[key]; if (!row) return;
+      const arr = has(s.v, key) ? s.v[key] : (s.v[key] = ['', '', '', '']);
+      const val = clean(el.value, cellMax(row));
+      if (arr[+el.dataset.i] === val) return;
+      arr[+el.dataset.i] = val;
     }
   } else return;
+  delete s.fresh;
   s.updated = Date.now();
   const sv = document.getElementById('sv'), ttl = document.getElementById('ttl');
   if (ttl) ttl.textContent = sheetName(s);
   if (sv) { sv.textContent = 'Saving…'; sv.className = 'saved'; }
   dirty = true;
   clearTimeout(saveT);
-  saveT = setTimeout(() => {
-    const ok = persist(); dirty = false; const el2 = document.getElementById('sv');
-    if (el2) { el2.textContent = ok ? 'Saved' : 'Not saving'; el2.className = 'saved' + (ok ? '' : ' bad'); }
-  }, 250);
+  saveT = setTimeout(doSave, 250);
+}
+function doSave() {
+  clearTimeout(saveT);
+  if (!dirty || !CUR) { dirty = false; return; }
+  dirty = false;
+  const ok = saveSheet(CUR), el = document.getElementById('sv');
+  if (el) { el.textContent = ok ? 'Saved' : 'Not saving'; el.className = 'saved' + (ok ? '' : ' bad'); }
+  if (!ok && storeErr === 'full' && !warnedFull) { warnedFull = true; toast('Storage is full, so that change wasn\'t saved. Delete sheets you don\'t need, then Backup.'); }
+  if (ok) warnedFull = false;
 }
 app.addEventListener('input', onEdit);
 app.addEventListener('change', onEdit);
 // flush only if an edit is still waiting to be written
-function flush() { if (dirty) { clearTimeout(saveT); persist(); dirty = false; } }
+function flush() { if (dirty) doSave(); flushHead(); }
 window.addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
 
 /* ---------- car maintenance tracker (one live tracker, not saved records) ---------- */
-const CAR_KEY = 'ssu.car.v1';
 // [key, label, meetings before it's due] from his tracker sheet
 const INTERVALS = [
   ['oil', 'Engine oil', 2], ['filter', 'Engine filter', 2], ['coolant', 'Coolant', 10],
@@ -685,41 +880,81 @@ const CHECKS = [
 ].map(l => [l.toLowerCase().replace(/[^a-z0-9]+/g, '-'), l]);
 const CAR_HEAD = [{ k: 'chassis', l: 'Chassis' }, { k: 'motor', l: 'Motor' }];
 
-function loadCar() {
-  try { const c = JSON.parse(localStorage.getItem(CAR_KEY) || 'null'); if (c && c.counts) return c; } catch (e) {}
-  return { head: {}, counts: {}, done: {}, updated: 0 };
+const carDefault = () => ({ head: { chassis: '', motor: '' }, counts: Object.fromEntries(INTERVALS.map(([k]) => [k, 0])), done: {}, updated: 0 });
+function sanitizeCar(c) {
+  if (!isObj(c)) return null;
+  const o = carDefault(), cnt = isObj(c.counts) ? c.counts : {}, d = isObj(c.done) ? c.done : {}, h = isObj(c.head) ? c.head : {};
+  INTERVALS.forEach(([k]) => { const n = Number(has(cnt, k) ? cnt[k] : 0); o.counts[k] = Number.isFinite(n) ? Math.max(0, Math.min(999, Math.floor(n))) : 0; });
+  CHECKS.forEach(([k]) => { if (has(d, k) && d[k] === true) o.done[k] = true; });
+  o.head.chassis = clean(h.chassis, 80); o.head.motor = clean(h.motor, 80);
+  o.updated = ts(c.updated);
+  return o;
 }
+const carPristine = c => !INTERVALS.some(([k]) => c.counts[k]) && !Object.keys(c.done).length && !c.head.chassis && !c.head.motor;
+const loadCar = () => sanitizeCar(readJSON(CAR_KEY)) || carDefault();
 let CAR = loadCar();
-function saveCar() {
-  CAR.updated = Date.now();
-  try { localStorage.setItem(CAR_KEY, JSON.stringify(CAR)); return true; } catch (e) { storageOK = false; return false; }
+/* Every change reads the stored tracker first (another tab may have changed it), applies
+   just this change, and only keeps it if it saved. A failed save leaves things as they were. */
+function carMutate(fn) {
+  const c = canRead ? loadCar() : JSON.parse(JSON.stringify(CAR));
+  fn(c);
+  c.updated = Date.now();
+  if (writeKey(CAR_KEY, JSON.stringify(c)) || storeErr === 'blocked') { CAR = c; return true; }
+  toast('Storage is full, so that wasn\'t saved. Delete sheets you don\'t need, then try again.');
+  return false;
+}
+let headT, headPend = null;
+function flushHead() {
+  clearTimeout(headT);
+  if (!headPend) return;
+  const p = headPend; headPend = null;
+  carMutate(c => Object.assign(c.head, p));
 }
 
-/* undo toast: every car action can be taken back for a few seconds */
+/* toast; car actions get an Undo that reverses just that action */
 let toastT;
+function clearToast() { clearTimeout(toastT); document.querySelector('.toast')?.remove(); }
 function toast(msg, undo) {
-  clearTimeout(toastT);
-  document.querySelector('.toast')?.remove();
+  clearToast();
   const t = document.createElement('div');
   t.className = 'toast'; t.setAttribute('role', 'status');
   t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button>Undo</button>' : ''}`;
   document.body.appendChild(t);
-  if (undo) t.querySelector('button').onclick = () => { undo(); t.remove(); };
+  if (undo) t.querySelector('button').onclick = () => { t.remove(); undo(); };
   toastT = setTimeout(() => t.remove(), 6000);
 }
-function carAction(msg, fn) {
-  const snap = JSON.stringify(CAR);
-  fn(); saveCar(); renderCar(true);
-  toast(msg, () => { CAR = JSON.parse(snap); saveCar(); renderCar(true); });
+// which control had focus, so a redraw can put it back
+function focusKey() {
+  const a = document.activeElement;
+  if (!a || !app.contains(a)) return null;
+  for (const d of ['inc', 'reset', 'chk', 'carH']) if (a.dataset[d] !== undefined) return [d, a.dataset[d]];
+  return a.id ? ['id', a.id] : null;
 }
+function refocus(key) {
+  if (!key) return;
+  const [d, v] = key, attr = d === 'carH' ? 'car-h' : d;
+  const sel = d === 'id' ? '#' + CSS.escape(v) : `[data-${attr}="${CSS.escape(v)}"]`;
+  let el = app.querySelector(sel);
+  if (el && el.disabled) el = d === 'reset' ? app.querySelector(`[data-inc="${CSS.escape(v)}"]`)
+    : v === 'resetall' ? app.querySelector('#addmeet') : v === 'clearall' ? app.querySelector('[data-chk]') : null;
+  el?.focus({ preventScroll: true });
+}
+function carRedraw() { if (VIEW !== 'car') return; const k = focusKey(); renderCar(true); refocus(k); }
+function carAction(msg, apply, revert) {
+  if (!carMutate(apply)) return;
+  carRedraw();
+  toast(msg, () => { if (carMutate(revert)) carRedraw(); });
+}
+const clamp = n => Math.max(0, Math.min(999, n));
 
 function renderCar(keepScroll) {
+  VIEW = 'car';
   const c = CAR;
-  const dueCount = INTERVALS.filter(([k, , n]) => (c.counts[k] || 0) >= n).length;
+  const dueCount = INTERVALS.filter(([k, , n]) => c.counts[k] >= n).length;
   const doneCount = CHECKS.filter(([k]) => c.done[k]).length;
 
   const ivRows = INTERVALS.map(([k, label, n]) => {
-    const v = c.counts[k] || 0, due = v >= n, over = v - n;
+    const v = c.counts[k], due = v >= n, over = v - n;
     const status = due ? (over > 0 ? `Overdue by ${over} meeting${over === 1 ? '' : 's'}` : 'Due now')
       : `${v} of ${n} meetings`;
     return `<div class="iv${due ? ' due' : ''}">
@@ -727,24 +962,23 @@ function renderCar(keepScroll) {
         <div class="boxes" style="grid-template-columns:repeat(${n},1fr)" aria-hidden="true">
           ${Array.from({ length: n }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</div></div>
       <div class="iv-btns"><button class="btn sec sm" data-inc="${k}" aria-label="Add a meeting to ${label}">+1</button>
-        <button class="btn sec sm" data-reset="${k}" ${v ? '' : 'disabled'}>Reset</button></div></div>`;
+        <button class="btn sec sm" data-reset="${k}" aria-label="Reset ${label}" ${v ? '' : 'disabled'}>Reset</button></div></div>`;
   }).join('');
 
   const checkRows = CHECKS.map(([k, label]) => `
     <label class="chk"><input type="checkbox" data-chk="${k}" ${c.done[k] ? 'checked' : ''}><span class="box">${ICON.check}</span><span>${label}</span></label>`).join('');
 
   app.innerHTML = `
-    <div class="top">${brand('car')}
-      <div class="tabs">${Object.entries(KINDS).map(([k, x]) => `<button data-kind="${k}" class="${k === 'car' ? 'on' : ''}">${x.tab}</button>`).join('')}</div>
-    </div>
-    ${storageOK ? '' : '<div class="warn">This browser is blocking storage, so the tracker won\'t be kept. Hit Backup before you close the page.</div>'}
+    <header class="top">${brand('car')}${tabsHTML('car')}</header>
+    <main>
+    ${banner('the tracker')}
     <div id="car">
-      <section class="card" id="sec-carinfo"><h2>Details</h2><div class="in pad"><div class="hgrid">
-        ${CAR_HEAD.map(h => `<div class="${h.full ? 'full' : ''}"><label class="lab" for="c-${h.k}">${h.l}</label>
-          <input class="tx" id="c-${h.k}" ${h.type ? `type="${h.type}"` : 'placeholder=" "'} data-car-h="${h.k}" value="${esc(c.head[h.k])}"></div>`).join('')}
+      <section class="card" id="sec-carinfo" aria-labelledby="h-carinfo"><h2 id="h-carinfo">Details</h2><div class="in pad"><div class="hgrid">
+        ${CAR_HEAD.map(h => `<div><label class="lab" for="c-${h.k}">${h.l}</label>
+          <input class="tx" id="c-${h.k}" placeholder=" " maxlength="80" data-car-h="${h.k}" value="${esc(headPend && has(headPend, h.k) ? headPend[h.k] : c.head[h.k])}"></div>`).join('')}
       </div></div></section>
 
-      <section class="card" id="sec-iv"><h2>Service intervals<span class="h2m${dueCount ? ' hot' : ''}">${dueCount ? dueCount + ' due' : 'Nothing due'}</span></h2>
+      <section class="card" id="sec-iv" aria-labelledby="h-iv"><h2 id="h-iv">Service intervals<span class="h2m${dueCount ? ' hot' : ''}">${dueCount ? dueCount + ' due' : 'Nothing due'}</span></h2>
         <div class="in pad">
           <p class="note">Meetings since each job was last done. Add a meeting after every race night, and reset a line once the job's done.</p>
           <button class="btn pri" id="addmeet">${ICON.plus}Add a meeting to all</button>
@@ -752,7 +986,7 @@ function renderCar(keepScroll) {
           <button class="btn sec wide" id="resetall" ${INTERVALS.some(([k]) => c.counts[k]) ? '' : 'disabled'}>Reset all</button>
         </div></section>
 
-      <section class="card" id="sec-chk"><h2>Every meeting<span class="h2m">${doneCount} of ${CHECKS.length} done</span></h2>
+      <section class="card" id="sec-chk" aria-labelledby="h-chk"><h2 id="h-chk">Every meeting<span class="h2m">${doneCount} of ${CHECKS.length} done</span></h2>
         <div class="in pad"><div class="chks">${checkRows}</div>
           <button class="btn sec wide" id="clearall" ${doneCount ? '' : 'disabled'}>Clear all ticks</button></div></section>
     </div>
@@ -761,62 +995,88 @@ function renderCar(keepScroll) {
       <button class="btn sec" id="rs">Restore</button>
       <input type="file" id="file" accept="application/json,.json" hidden>
     </div>
-    <div class="hint">Backup saves every tab, including this tracker.</div>`;
+    <div class="hint">Backup saves every tab, including this tracker.</div></main>`;
 
-  app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => location.replace('#list=' + b.dataset.kind));
+  wireTop();
   app.querySelector('#bk').onclick = backup;
   const f = app.querySelector('#file');
-  app.querySelector('#rs').onclick = () => f.click();
+  app.querySelector('#rs').onclick = () => { f.value = ''; f.click(); };
   f.onchange = () => f.files[0] && restore(f.files[0], 'car');
 
   const root = app.querySelector('#car');
-  let headT;
   root.addEventListener('input', e => {
     const k = e.target.dataset.carH;
     if (k === undefined) return;
-    c.head[k] = e.target.value;
-    clearTimeout(headT); headT = setTimeout(saveCar, 250);
+    (headPend = headPend || {})[k] = clean(e.target.value, 80);
+    clearTimeout(headT); headT = setTimeout(flushHead, 250);
   });
   root.addEventListener('change', e => {
     const k = e.target.dataset.chk;
     if (k === undefined) return;
-    c.done[k] = e.target.checked; saveCar();
-    const n = CHECKS.filter(([x]) => c.done[x]).length;
+    const on = e.target.checked;
+    if (!carMutate(x => { if (on) x.done[k] = true; else delete x.done[k]; })) { e.target.checked = !on; return; }
+    const n = CHECKS.filter(([x]) => CAR.done[x]).length;
     root.querySelector('#sec-chk .h2m').textContent = `${n} of ${CHECKS.length} done`;
     root.querySelector('#clearall').disabled = !n;
   });
-  root.querySelector('#addmeet').onclick = () => carAction('Added a meeting to every counter', () => {
-    INTERVALS.forEach(([k]) => { c.counts[k] = (c.counts[k] || 0) + 1; });
-  });
+  root.querySelector('#addmeet').onclick = () => carAction('Added a meeting to every counter',
+    x => INTERVALS.forEach(([k]) => { x.counts[k] = clamp(x.counts[k] + 1); }),
+    x => INTERVALS.forEach(([k]) => { x.counts[k] = clamp(x.counts[k] - 1); }));
   root.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => {
     const k = b.dataset.inc, label = INTERVALS.find(x => x[0] === k)[1];
-    carAction(`Added a meeting to ${label.toLowerCase()}`, () => { c.counts[k] = (c.counts[k] || 0) + 1; });
+    carAction(`Added a meeting to ${label.toLowerCase()}`, x => { x.counts[k] = clamp(x.counts[k] + 1); }, x => { x.counts[k] = clamp(x.counts[k] - 1); });
   });
-  root.querySelector('#resetall').onclick = () => carAction('Reset every counter to 0', () => { c.counts = {}; });
+  root.querySelector('#resetall').onclick = () => {
+    let prev;
+    carAction('Reset every counter to 0',
+      x => { prev = { ...x.counts }; INTERVALS.forEach(([k]) => { x.counts[k] = 0; }); },
+      x => INTERVALS.forEach(([k]) => { x.counts[k] = clamp(x.counts[k] + prev[k]); }));
+  };
   root.querySelectorAll('[data-reset]').forEach(b => b.onclick = () => {
     const k = b.dataset.reset, label = INTERVALS.find(x => x[0] === k)[1];
-    carAction(`${label} reset to 0`, () => { c.counts[k] = 0; });
+    let prev;
+    carAction(`${label} reset to 0`, x => { prev = x.counts[k]; x.counts[k] = 0; }, x => { x.counts[k] = clamp(x.counts[k] + prev); });
   });
-  root.querySelector('#clearall').onclick = () => carAction('Cleared all ticks', () => { c.done = {}; });
+  root.querySelector('#clearall').onclick = () => {
+    let prev;
+    carAction('Cleared all ticks', x => { prev = Object.keys(x.done); x.done = {}; }, x => prev.forEach(k => { x.done[k] = true; }));
+  };
   if (!keepScroll) window.scrollTo(0, 0);
 }
 
 
 /* =========================================================
-   Team settings: number, team name, colours from a photo.
-   Everything stays on this phone. Colours drive the whole app.
+   Team look: number, team name, colours. In the team-settings
+   build these come from a photo and pickers; otherwise fixed.
    ========================================================= */
-const SET_KEY = 'ssu.settings.v1';
 const DEFAULT_SET = { number: '00', team: 'Your team', c1: '#ff4f12', c2: '#1f8be8', swatches: [], photo: '', saved: false, updated: 0 };
+const PHOTO_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
+function sanitizeSettings(x) {
+  if (!isObj(x)) return null;
+  const o = { ...DEFAULT_SET, swatches: [] };
+  o.number = clean(x.number, 4).trim();
+  o.team = clean(x.team, 30).trim();
+  if (typeof x.c1 === 'string' && HEX_RE.test(x.c1)) o.c1 = x.c1.toLowerCase();
+  if (typeof x.c2 === 'string' && HEX_RE.test(x.c2)) o.c2 = x.c2.toLowerCase();
+  if (Array.isArray(x.swatches)) o.swatches = [...new Set(x.swatches.filter(h => typeof h === 'string' && HEX_RE.test(h)).map(h => h.toLowerCase()))].slice(0, 6);
+  if (typeof x.photo === 'string' && x.photo.length < 400000 && PHOTO_RE.test(x.photo)) o.photo = x.photo;
+  o.saved = x.saved === true;
+  o.updated = ts(x.updated);
+  return o;
+}
 function loadSet() {
-  try { return Object.assign({}, DEFAULT_SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); }
-  catch (e) { return Object.assign({}, DEFAULT_SET); }
+  if (!HAS_SETTINGS) return { ...DEFAULT_SET, ...CONFIG.fixed, saved: true };
+  return sanitizeSettings(readJSON(SET_KEY)) || { ...DEFAULT_SET, swatches: [] };
 }
 let SET = loadSet();
 function saveSet() {
   SET.saved = true; SET.updated = Date.now();
-  try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); return true; }
-  catch (e) { storageOK = false; return false; }
+  const ok = writeKey(SET_KEY, JSON.stringify(SET));
+  updateTitle();
+  return ok || storeErr === 'blocked';
+}
+function updateTitle() {
+  document.title = HAS_SETTINGS && SET.saved && SET.team ? SET.team + ' · ' + APP_NAME : APP_NAME;
 }
 
 /* ---- colour maths ---- */
@@ -842,52 +1102,51 @@ function hsl2rgb(h, s, l) {
   const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
   return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
 }
-// darken a colour until it reads against white at 4.5:1 (for text and outlines)
-function readableOnWhite(hex) {
-  let [h, s, l] = rgb2hsl(hex2rgb(hex)), c = hsl2rgb(h, s, l);
-  while (contrast(c, WHITE) < 4.5 && l > 0.04) { l -= 0.02; c = hsl2rgb(h, s, l); }
-  return c;
+// walk a colour's lightness one way until ok() is happy (or it runs out of room)
+function shiftL(c, dir, ok) {
+  let [h, s, l] = rgb2hsl(c), x = c;
+  for (let i = 0; i < 101 && !ok(x); i++) {
+    l = Math.max(0, Math.min(1, l + dir * 0.01)); x = hsl2rgb(h, s, l).map(Math.round);   // judge the colour we'll actually use
+    if (l === 0 || l === 1) break;
+  }
+  return x;
 }
-/* Button colour and its text: use the team colour as is when white or ink text
-   reads on it, otherwise darken it until white text does. */
-const DARK_CARD = [24, 24, 27], DARK_BG = [15, 15, 16];
-// lighten a colour until it reads against the dark cards at 4.5:1 (text and outlines in dark mode)
-function readableOnDark(hex) {
-  let [h, s, l] = rgb2hsl(hex2rgb(hex)), c = hsl2rgb(h, s, l);
-  while (contrast(c, DARK_CARD) < 4.5 && l < 0.96) { l += 0.02; c = hsl2rgb(h, s, l); }
-  return c;
-}
+const LIGHT_SURF = [[255, 255, 255], [250, 250, 250], [244, 244, 245]], DARK_SURF = [[24, 24, 27], [15, 15, 16], [35, 35, 39]];
+/* Button fill and its text, accent text, stripes, all from the team colours:
+   - button text reads on the fill at 4.5:1 (white preferred, ink on light colours)
+   - filled things stand out from every page surface at 3:1 (via an edge if the colour itself doesn't)
+   - accent text reads at 4.5:1 on the page and cards */
 function themeFrom(c1hex, c2hex, dark) {
-  const c1 = hex2rgb(c1hex);
-  let fill = c1, on = '#ffffff';
+  const c1 = hex2rgb(c1hex), S = dark ? DARK_SURF : LIGHT_SURF;
+  let fill = c1, on = WHITE;
   if (contrast(c1, WHITE) < 4.5) {
-    if (contrast(c1, INK) >= 7) on = '#171717';
-    else fill = readableOnWhite(c1hex);
+    if (contrast(c1, INK) >= 7) on = INK;
+    else fill = shiftL(c1, -1, c => contrast(c, WHITE) >= 4.5);
   }
-  if (dark) {                       // a navy button vanishes on black: lift it while its text still reads
-    let [h, s, l] = rgb2hsl(fill);
-    const onC = on === '#ffffff' ? WHITE : INK;
-    while (contrast(fill, DARK_BG) < 2.2 && l < 0.9) {
-      const next = hsl2rgb(h, s, l + 0.02);
-      if (contrast(next, onC) < 4.5) break;
-      l += 0.02; fill = next;
-    }
-  }
+  // the team colour stays as the fill; when it's too close to the page (white, yellow, navy at night)
+  // filled things get a thin edge in a deeper or lighter shade that does stand out at 3:1
+  const visible = c => S.every(x => contrast(c, x) >= 3);
+  const edge = visible(fill) ? fill : shiftL(fill, dark ? 1 : -1, visible);
   const [h, s, l] = rgb2hsl(fill);
-  const press = hsl2rgb(h, s, Math.max(0, l - (on === '#ffffff' ? 0.06 : 0.08)));
-  return { ac: rgb2hex(fill), press: rgb2hex(press), on, text: rgb2hex(dark ? readableOnDark(c1hex) : readableOnWhite(c1hex)), st1: c1hex, st2: c2hex };
+  const press = hsl2rgb(h, s, Math.max(0, l - (on === WHITE ? 0.06 : 0.08)));
+  const T = dark ? DARK_SURF.slice(0, 2) : LIGHT_SURF.slice(0, 2);
+  const text = shiftL(c1, dark ? 1 : -1, c => T.every(x => contrast(c, x) >= 4.5));
+  const head = dark ? DARK_SURF[0] : WHITE;
+  const stripe = hex => { const c = hex2rgb(hex); return contrast(c, head) >= 1.6 ? hex : rgb2hex(shiftL(c, dark ? 1 : -1, x => contrast(x, head) >= 1.6)); };
+  return { ac: rgb2hex(fill), press: rgb2hex(press), on: rgb2hex(on), edge: rgb2hex(edge), text: rgb2hex(text), st1: stripe(c1hex), st2: stripe(c2hex) };
 }
 function applyTheme() {
-  const t = themeFrom(SET.c1, SET.c2, document.documentElement.dataset.theme === 'dark'), r = document.documentElement.style;
-  r.setProperty('--ac', t.ac); r.setProperty('--ac-press', t.press); r.setProperty('--on-ac', t.on);
+  const t = themeFrom(SET.c1, SET.c2, isDark()), r = document.documentElement.style;
+  r.setProperty('--ac', t.ac); r.setProperty('--ac-press', t.press); r.setProperty('--on-ac', t.on); r.setProperty('--ac-edge', t.edge);
   r.setProperty('--ac-text', t.text); r.setProperty('--st1', t.st1); r.setProperty('--st2', t.st2);
-  document.title = (SET.team && SET.saved ? SET.team + ' · ' : '') + APP_NAME;
+  updateTitle();
 }
 
-/* ---- palette from a photo: vivid colours only, weighted to the middle where the car usually is ---- */
+/* ---- palette from a photo: vivid colours only, weighted hard to the middle where the car usually is,
+   and colours that run off the edge of the frame (grass, sky, fence) count for much less ---- */
 const hueGap = (a, b) => { const d = Math.abs(a - b); return Math.min(d, 1 - d); };
 function paletteFrom(img) {
-  const S = 120, k = Math.min(1, S / Math.max(img.naturalWidth, img.naturalHeight));
+  const S = 160, k = Math.min(1, S / Math.max(img.naturalWidth, img.naturalHeight));
   const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
@@ -895,15 +1154,19 @@ function paletteFrom(img) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = (y * w + x) * 4, c = [d[i], d[i + 1], d[i + 2]], [hh, ss, ll] = rgb2hsl(c);
     if (ss < 0.35 || ll < 0.16 || ll > 0.9) continue;              // skip greys, black, white
-    const dx = (x / w - 0.5) * 2, dy = (y / h - 0.5) * 2;
-    const wt = ss * ss * (1.15 - 0.55 * Math.min(1, Math.hypot(dx, dy)));
+    const dx = (x + 0.5) / w * 2 - 1, dy = (y + 0.5) / h * 2 - 1;
+    const wt = ss * ss * (0.04 + Math.exp(-(dx * dx + dy * dy) / 0.2));
+    const edge = x < w * 0.08 || x >= w * 0.92 || y < h * 0.08 || y >= h * 0.92;
     const key = (Math.floor(hh * 24) % 24) * 2 + (ll < 0.5 ? 0 : 1);
-    const b = bins.get(key) || { n: 0, w: 0, v: 0, r: 0, g: 0, b: 0 }, vv = ss ** 6;
-    b.n++; b.w += wt; b.v += vv; b.r += c[0] * vv; b.g += c[1] * vv; b.b += c[2] * vv; bins.set(key, b);
+    const b = bins.get(key) || { n: 0, e: 0, w: 0, v: 0, r: 0, g: 0, b: 0 }, vv = ss ** 6;
+    b.n++; if (edge) b.e++; b.w += wt; b.v += vv; b.r += c[0] * vv; b.g += c[1] * vv; b.b += c[2] * vv; bins.set(key, b);
   }
-  const min = w * h * 0.003, out = [];
+  // a colour lining a big share of the frame's border is the backdrop (grass, dirt, sky, wall), not the car
+  let ring = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < w * 0.08 || x >= w * 0.92 || y < h * 0.08 || y >= h * 0.92) ring++;
+  const min = w * h * 0.0025, out = [];
   [...bins.values()].filter(b => b.n >= min)
-    .map(b => ({ w: b.w, c: [b.r / b.v, b.g / b.v, b.b / b.v] })).sort((a, b) => b.w - a.w)
+    .map(b => ({ w: b.w * ((1 - Math.min(1, b.e / ring / 0.3)) ** 2 + 0.01), c: [b.r / b.v, b.g / b.v, b.b / b.v] })).sort((a, b) => b.w - a.w)
     .forEach(it => {
       const hh = rgb2hsl(it.c)[0];
       if (out.length < 6 && out.every(o => hueGap(rgb2hsl(o)[0], hh) > 0.05)) out.push(it.c);
@@ -911,125 +1174,184 @@ function paletteFrom(img) {
   return out.map(rgb2hex);
 }
 function thumbFrom(img) {
-  const S = 480, k = Math.min(1, S / Math.max(img.naturalWidth, img.naturalHeight));
+  const S = 320, k = Math.min(1, S / Math.max(img.naturalWidth, img.naturalHeight));
   const cv = document.createElement('canvas');
-  cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+  cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
   cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-  return cv.toDataURL('image/jpeg', 0.72);
+  return cv.toDataURL('image/jpeg', 0.7);
 }
 
 /* ---- settings screen ---- */
-let backTo = '#list=setup';
+const tidyName = (v, max) => clean(v, max).replace(/\s+/g, ' ').trim();
 function renderSettings() {
-  lastOpened = null; CUR = null;
+  VIEW = 'settings'; CUR = null;
   const swatchRow = slot => {
-    const cur = SET[slot];
-    const list = [...new Set([...(SET.swatches || []), SET.c1, SET.c2, '#171717'].map(x => x.toLowerCase()))];
-    return `<div class="sw-row" role="radiogroup" aria-label="${slot === 'c1' ? 'Main colour' : 'Second colour'}">
-      ${list.map(hx => `<button class="sw${hx === cur.toLowerCase() ? ' on' : ''}" style="--c:${hx}" data-slot="${slot}" data-hex="${hx}" role="radio" aria-checked="${hx === cur.toLowerCase()}" aria-label="${hx}"></button>`).join('')}
-      <label class="sw sw-own" aria-label="Pick your own colour">${ICON.plus}<input type="color" data-own="${slot}" value="${cur}"></label>
+    const cur = SET[slot].toLowerCase(), name = slot === 'c1' ? 'Main colour' : 'Second colour';
+    const list = [...new Set([...SET.swatches, SET.c1, SET.c2, '#171717'].map(x => x.toLowerCase()))];
+    return `<div class="sw-row" role="radiogroup" aria-label="${name}">
+      ${list.map(hx => `<button class="sw${hx === cur ? ' on' : ''}" style="--c:${esc(hx)}" data-slot="${slot}" data-hex="${esc(hx)}" role="radio" aria-checked="${hx === cur}" aria-label="${esc(hx)}"></button>`).join('')}
+      <label class="sw sw-own">${ICON.plus}<input type="color" data-own="${slot}" value="${esc(cur)}" aria-label="Pick your own ${name.toLowerCase()}"></label>
     </div>`;
   };
   app.innerHTML = `
-    <div class="top">
+    <header class="top">
       <div class="bar"><button class="back" id="back">${ICON.left}Back</button>
-        <div class="title">Settings</div><div class="saved" id="sv">${storageOK ? 'Saved' : 'Not saving'}</div></div>
-    </div>
-    <section class="card"><h2>Preview</h2><div class="in pad prev">
+        <h1 class="title">Settings</h1><div class="saved${storeErr ? ' bad' : ''}" id="sv" role="status">${storeErr ? 'Not saving' : 'Saved'}</div>${modeBtn()}</div>
+    </header>
+    <main>${banner('settings')}
+    <section class="card" aria-labelledby="h-prev"><h2 id="h-prev">Preview</h2><div class="in pad prev">
       <div class="prev-brand" id="prevbrand">${brandInner('Setup sheets', false)}</div>
       <div class="prev-row"><span class="prev-btn">${ICON.plus}New setup sheet</span><span class="prev-due">Due now</span></div>
     </div></section>
-    <section class="card"><h2>Driver</h2><div class="in pad"><div class="hgrid">
+    <section class="card" aria-labelledby="h-drv"><h2 id="h-drv">Driver</h2><div class="in pad"><div class="hgrid">
       <div><label class="lab" for="s-number">Car number</label>
         <input class="tx" id="s-number" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder=" " value="${esc(SET.number)}"></div>
       <div><label class="lab" for="s-team">Team name</label>
         <input class="tx" id="s-team" maxlength="30" autocomplete="off" placeholder=" " value="${esc(SET.team)}"></div>
     </div></div></section>
-    <section class="card"><h2>Colours</h2><div class="in pad">
-      ${SET.photo ? `<img class="photo" src="${SET.photo}" alt="Car photo the colours came from">` : ''}
+    <section class="card" aria-labelledby="h-col"><h2 id="h-col">Colours</h2><div class="in pad">
+      ${SET.photo ? `<img class="photo" src="${esc(SET.photo)}" alt="Car photo the colours came from">` : ''}
       <label class="btn sec wide photo-btn">${ICON.image}${SET.photo ? 'Choose a different photo' : 'Choose a photo of the car'}
         <input type="file" id="photo" accept="image/*" hidden></label>
-      <p class="note">The app picks the strongest colours from the photo. Tap a different one below if it grabbed the wrong thing. The photo stays on this phone.</p>
-      <div class="lab">Main colour</div>${swatchRow('c1')}
-      <div class="lab">Second colour</div>${swatchRow('c2')}
+      <p class="note">The app picks the strongest colours from the middle of the photo. Tap a different one below if it grabbed the wrong thing. The photo stays on this phone.</p>
+      <div class="lab" id="l-c1">Main colour</div>${swatchRow('c1')}
+      <div class="lab" id="l-c2">Second colour</div>${swatchRow('c2')}
       <button class="btn sec wide" id="reset">Back to default colours</button>
-    </div></section>`;
+    </div></section></main>`;
 
   const sv = app.querySelector('#sv');
-  const saved = () => { const ok = saveSet(); sv.textContent = ok ? 'Saved' : 'Not saving'; sv.className = 'saved' + (ok ? '' : ' bad'); };
-  const repaint = () => { applyTheme(); app.querySelector('#prevbrand').innerHTML = brandInner('Setup sheets', false); };
+  const saved = () => { const ok = saveSet(); sv.textContent = ok ? 'Saved' : 'Not saving'; sv.className = 'saved' + (ok ? '' : ' bad'); return ok; };
+  const repaint = () => { applyTheme(); app.querySelector('#prevbrand').innerHTML = brandInner('Setup sheets', false); fitBrand(); };
+  // a colour change redraws the screen; put focus back on the same control
+  const redraw = sel => { applyTheme(); renderSettings(); app.querySelector(sel)?.focus({ preventScroll: true }); };
+  fitBrand();
 
-  app.querySelector('#back').onclick = () => { location.hash = backTo; };
-  let t;
-  app.querySelector('#s-number').oninput = e => { SET.number = e.target.value.trim(); repaint(); clearTimeout(t); t = setTimeout(saved, 250); };
-  app.querySelector('#s-team').oninput = e => { SET.team = e.target.value.trim(); repaint(); clearTimeout(t); t = setTimeout(saved, 250); };
+  app.querySelector('#back').onclick = () => { flushSet(); navBack(backTo); };
+  const bump = (k, v) => { SET[k] = v; repaint(); clearTimeout(setT); setPend = true; setT = setTimeout(flushSet, 250); };
+  app.querySelector('#s-number').oninput = e => bump('number', tidyName(e.target.value, 4));
+  app.querySelector('#s-team').oninput = e => bump('team', tidyName(e.target.value, 30));
   app.querySelectorAll('.sw[data-hex]').forEach(b => b.onclick = () => {
-    SET[b.dataset.slot] = b.dataset.hex; saved(); applyTheme(); renderSettings();
+    const prev = SET[b.dataset.slot];
+    SET[b.dataset.slot] = b.dataset.hex;
+    if (!saved()) SET[b.dataset.slot] = prev;
+    redraw(`.sw[data-slot="${b.dataset.slot}"][data-hex="${b.dataset.hex}"]`);
   });
   app.querySelectorAll('input[data-own]').forEach(inp => inp.onchange = () => {
-    SET[inp.dataset.own] = inp.value; saved(); applyTheme(); renderSettings();
+    if (!HEX_RE.test(inp.value)) return;
+    const prev = SET[inp.dataset.own];
+    SET[inp.dataset.own] = inp.value.toLowerCase();
+    if (!saved()) SET[inp.dataset.own] = prev;
+    redraw(`input[data-own="${inp.dataset.own}"]`);
   });
   app.querySelector('#reset').onclick = () => {
-    SET.c1 = DEFAULT_SET.c1; SET.c2 = DEFAULT_SET.c2; saved(); applyTheme(); renderSettings();
+    const p = [SET.c1, SET.c2];
+    SET.c1 = DEFAULT_SET.c1; SET.c2 = DEFAULT_SET.c2;
+    if (!saved()) [SET.c1, SET.c2] = p;
+    redraw('#reset');
   };
   app.querySelector('#photo').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
     const url = URL.createObjectURL(f), img = new Image();
     img.onload = () => {
-      const pal = paletteFrom(img);
-      SET.photo = thumbFrom(img);
       URL.revokeObjectURL(url);
-      if (pal.length) {
-        SET.swatches = pal; SET.c1 = pal[0]; SET.c2 = pal[1] || '#171717';
-        saved(); applyTheme(); renderSettings();
-        toast(pal.length > 1 ? 'Colours picked from the photo' : 'Only found one strong colour, so black is second. Change it below.');
-      } else {
-        saved(); renderSettings();
-        toast('No strong colours in that photo. Pick your own below.');
+      let pal, thumb;
+      try { pal = paletteFrom(img); thumb = thumbFrom(img); }
+      catch (err) { toast('Couldn\'t read that photo. Try another.'); return; }
+      const before = { photo: SET.photo, swatches: SET.swatches, c1: SET.c1, c2: SET.c2 };
+      SET.photo = thumb; SET.swatches = pal;
+      if (pal.length) { SET.c1 = pal[0]; SET.c2 = pal[1] || '#171717'; }
+      if (!saved()) {
+        Object.assign(SET, before);
+        redraw('.photo-btn');
+        toast('Storage is full, so the photo wasn\'t kept. Delete sheets you don\'t need, then try again.');
+        return;
       }
+      redraw('.photo-btn');
+      toast(!pal.length ? 'No strong colours in that photo. Pick your own below.'
+        : pal.length > 1 ? 'Colours picked from the photo' : 'Only found one strong colour, so black is second. Change it below.');
     };
     img.onerror = () => { URL.revokeObjectURL(url); toast('Couldn\'t open that photo. Try another.'); };
     img.src = url;
   };
   window.scrollTo(0, 0);
 }
+let setT, setPend = false;
+function flushSet() { clearTimeout(setT); if (!setPend) return; setPend = false; const ok = saveSet(); const sv = document.getElementById('sv'); if (sv && VIEW === 'settings') { sv.textContent = ok ? 'Saved' : 'Not saving'; sv.className = 'saved' + (ok ? '' : ' bad'); } }
+window.addEventListener('pagehide', flushSet);
 
-const APP_TITLE = APP_NAME;
-const exportBrand = () => ({ number: SET.number || '00', team: SET.saved && SET.team ? SET.team : 'Your team', c1: SET.c1, c2: SET.c2 });
+// on paper the stripes and markers use the same contrast-checked colours as the app's light mode
+const exportBrand = () => { const t = themeFrom(SET.c1, SET.c2, false); return { number: SET.number || '00', team: SET.saved && SET.team ? SET.team : 'Your team', c1: t.st1, c2: t.st2 }; };
 
 /* =========================================================
    Export a setup sheet as PDF or Excel. Built on the phone,
    no internet, nothing sent anywhere but the file itself.
    ========================================================= */
-const HELV = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
-const HELVB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
-// PDF base fonts speak WinAnsi: keep ASCII, Latin-1 as octal, swap the usual typographic suspects
-function pdfStr(t) {
-  return String(t ?? '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
-    .replace(/[–—−]/g, '-').replace(/…/g, '...')
-    .replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
+const HELV = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,0,556,0,222,556,333,1000,556,556,333,1000,667,333,1000,0,611,0,0,222,222,333,333,350,556,1000,333,1000,500,333,944,0,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500];
+const HELVB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,0,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+// PDF base fonts speak WinAnsi (Windows-1252). Anything outside it is drawn as a small picture instead.
+const WIN_HI = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ';
+const WIN = {};
+[...WIN_HI].forEach((ch, i) => { if (!/[\u0081\u008d\u008f\u0090\u009d]/.test(ch)) WIN[ch] = 0x80 + i; });
+function winCode(ch) {
+  const c = ch.codePointAt(0);
+  if ((c >= 32 && c <= 126) || (c >= 0xa0 && c <= 0xff)) return c;
+  return has(WIN, ch) ? WIN[ch] : -1;
 }
-function textW(t, size, bold) {
-  const a = bold ? HELVB : HELV; let w = 0;
-  for (const ch of pdfStr(t)) { const c = ch.charCodeAt(0); w += c >= 32 && c <= 126 ? a[c - 32] : 556; }
+const norm = t => String(t ?? '').normalize('NFC').replace(/[‐‑−]/g, '-')
+  .replace(/[\t    ]/g, ' ').replace(/[​﻿]/g, '').replace(BAD, '');
+const needsImg = t => { for (const ch of t) if (winCode(ch) < 0) return true; return false; };
+const cssFont = (font, px) => `${font === 'F3' ? 'italic ' : ''}${font === 'F1' ? '' : 'bold '}${px}px Helvetica, Arial, sans-serif`;
+let MCTX;
+function textW(t, size, font) {
+  t = String(t ?? '');
+  if (needsImg(t)) {
+    MCTX = MCTX || document.createElement('canvas').getContext('2d');
+    MCTX.font = cssFont(font, 40); return MCTX.measureText(t).width * size / 40;
+  }
+  const a = font === 'F1' ? HELV : HELVB; let w = 0;
+  for (const ch of t) { const c = winCode(ch); w += a[c - 32] || 556; }
   return w * size / 1000;
 }
 function pdfLit(t) {
-  return '(' + pdfStr(t).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')
-    .replace(/[\xa0-\xff]/g, ch => '\\' + ch.charCodeAt(0).toString(8)) + ')';
+  let out = '(';
+  for (const ch of String(t)) {
+    const c = winCode(ch);
+    if (c < 0) out += '?';
+    else if (ch === '\\' || ch === '(' || ch === ')') out += '\\' + ch;
+    else if (c > 126) out += '\\' + c.toString(8);
+    else out += ch;
+  }
+  return out + ')';
 }
-function wrapText(t, maxW, size, bold) {
+// cut a string to fit, ending in an ellipsis
+function fitStr(t, maxW, size, font) {
+  if (textW(t, size, font) <= maxW) return t;
+  let a = [...t];
+  while (a.length && textW(a.join('') + '…', size, font) > maxW) a.pop();
+  return a.join('').trimEnd() + '…';
+}
+function breakWord(word, maxW, size, font) {
+  const out = []; let cur = '', cw = 0;
+  for (const ch of word) {
+    const w = textW(ch, size, font);
+    if (cur && cw + w > maxW) { out.push(cur); cur = ''; cw = 0; }
+    cur += ch; cw += w;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function wrapText(t, maxW, size, font) {
   const out = [];
   String(t ?? '').split(/\r?\n/).forEach(par => {
     let line = '';
-    par.split(/\s+/).filter(Boolean).forEach(word => {
-      while (textW(word, size, bold) > maxW && word.length > 1) {          // break very long words
-        let i = word.length; while (i > 1 && textW(word.slice(0, i), size, bold) > maxW) i--;
+    par.split(/ +/).filter(Boolean).forEach(word => {
+      if (textW(word, size, font) > maxW) {               // a word wider than the box gets broken
         if (line) { out.push(line); line = ''; }
-        out.push(word.slice(0, i)); word = word.slice(i);
+        const parts = breakWord(word, maxW, size, font);
+        line = parts.pop(); out.push(...parts); return;
       }
       const test = line ? line + ' ' + word : word;
-      if (textW(test, size, bold) <= maxW) line = test; else { if (line) out.push(line); line = word; }
+      if (textW(test, size, font) <= maxW) line = test; else { if (line) out.push(line); line = word; }
     });
     out.push(line);
   });
@@ -1037,150 +1359,235 @@ function wrapText(t, maxW, size, bold) {
   return out.length ? out : [''];
 }
 
+const NUM_RE = /^[+-]?\d+(\.\d+)?$/;
 function setupExportData(s) {
-  const get = (k, i) => ((s.v[k] || [])[i] || '');
+  const get = (k, i) => norm((has(s.v, k) && s.v[k][i]) || '');
   const sections = SECTIONS.map(sec => {
     const rows = [];
     sec.rows.forEach(r => {
-      if (r.cols) r.cols.forEach(c => rows.push([c.l, ...[0, 1, 2, 3].map(i => get(sec.id + '.' + c.k, i))]));
-      else rows.push([r.l, ...[0, 1, 2, 3].map(i => get(sec.id + '.' + r.k, i))]);
+      if (r.cols) r.cols.forEach(c => rows.push({ l: c.l, vals: [0, 1, 2, 3].map(i => get(sec.id + '.' + c.k, i)), num: false }));
+      else rows.push({ l: r.l, k: r.k, vals: [0, 1, 2, 3].map(i => get(sec.id + '.' + r.k, i)), num: !!r.o && r.o.every(o => NUM_RE.test(o)), text: !!r.long });
     });
     return { id: sec.id, title: sec.name, rows };
   });
   return {
-    head: [['Event', s.event], ['Date', s.date ? dmy(s.date) : ''], ['Track', s.track],
-           ['Chassis', s.chassis], ['Motor', s.motor], ['Headers', s.headers]],
-    sections, notes: s.notes || '',
+    head: [['Event', s.event], ['Date', validDate(s.date) ? dmy(s.date) : ''], ['Track', s.track],
+           ['Chassis', s.chassis], ['Motor', s.motor], ['Headers', s.headers]].map(([l, v]) => [l, norm(v).trim()]),
+    sections, notes: norm(s.notes),
   };
 }
 function exportName(s, ext) {
-  const base = [s.date, s.track, s.event].map(x => (x || '').trim()).filter(Boolean).join(' ') || 'Setup sheet';
-  return base.replace(/[^\p{L}\p{N} ._-]+/gu, '').replace(/\s+/g, ' ').trim().slice(0, 80) + '.' + ext;
+  let base = [validDate(s.date) ? s.date : '', s.track, s.event].map(x => (x || '').trim()).filter(Boolean).join(' ');
+  base = base.replace(/[^\p{L}\p{N} ._-]+/gu, '').replace(/\.{2,}/g, '.').replace(/\s+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '').slice(0, 80).trim();
+  return (base || 'Setup sheet') + '.' + ext;
 }
-const rgbPdf = hex => hex2rgbE(hex).map(v => (v / 255).toFixed(3)).join(' ');
-function hex2rgbE(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+const rgbPdf = hex => hex2rgb(HEX_RE.test(hex) ? hex : '#171717').map(v => (v / 255).toFixed(3)).join(' ');
 
 /* ---------- PDF ---------- */
 function buildPdf(s) {
   const D = setupExportData(s), B = exportBrand();
-  const PW = 595.28, PH = 841.89, M = 32, W = PW - 2 * M, BOT = PH - M - 14;
-  const pages = []; let ops = []; let y = M;
-  const Y = v => (PH - v).toFixed(2);
+  const PW = 595.28, PH = 841.89, M = 32, W = PW - 2 * M, BOT = PH - M - 16;
+  const pages = [], images = [], imgKey = new Map();
+  let ops = [], y = M;
+  const Y = v => (PH - v).toFixed(2), f2 = n => n.toFixed(2);
   const fill = hex => ops.push(rgbPdf(hex) + ' rg');
-  const rect = (x, yy, w, h, hex) => { fill(hex); ops.push(`${x.toFixed(2)} ${Y(yy + h)} ${w.toFixed(2)} ${h.toFixed(2)} re f`); };
-  const box = (x, yy, w, h, hex, lw = 0.6) => ops.push(`${rgbPdf(hex)} RG ${lw} w ${x.toFixed(2)} ${Y(yy + h)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);
-  const hline = (x1, x2, yy, hex, lw = 0.5) => ops.push(`${rgbPdf(hex)} RG ${lw} w ${x1.toFixed(2)} ${Y(yy)} m ${x2.toFixed(2)} ${Y(yy)} l S`);
-  const text = (x, yy, size, font, str, hex = '#171717') =>
-    ops.push(`BT /${font} ${size} Tf ${rgbPdf(hex)} rg ${x.toFixed(2)} ${Y(yy)} Td ${pdfLit(str)} Tj ET`);
-  const textC = (cx, yy, size, font, str, hex) => text(cx - textW(str, size, font !== 'F1') / 2, yy, size, font, str, hex);
+  const rect = (x, yy, w, h, hex) => { fill(hex); ops.push(`${f2(x)} ${Y(yy + h)} ${f2(w)} ${f2(h)} re f`); };
+  const box = (x, yy, w, h, hex, lw = 0.6) => ops.push(`${rgbPdf(hex)} RG ${lw} w ${f2(x)} ${Y(yy + h)} ${f2(w)} ${f2(h)} re S`);
+  const hline = (x1, x2, yy, hex, lw = 0.5) => ops.push(`${rgbPdf(hex)} RG ${lw} w ${f2(x1)} ${Y(yy)} m ${f2(x2)} ${Y(yy)} l S`);
+  const vline = (x, y1, y2, hex) => ops.push(`${rgbPdf(hex)} RG 0.5 w ${f2(x)} ${Y(y1)} m ${f2(x)} ${Y(y2)} l S`);
+  // text Helvetica can't print (emoji, Greek, Chinese, symbols): draw that line on a canvas and place it as a picture
+  function textImg(x, yy, size, font, str, hex) {
+    const key = [size, font, hex, str].join('\u0000');
+    let i = imgKey.get(key);
+    if (i === undefined) {
+      const SC = 4, cv = document.createElement('canvas'), c = cv.getContext('2d');
+      c.font = cssFont(font, size * SC);
+      const w = Math.min(16000, Math.ceil(c.measureText(str).width) + 2 * SC), h = Math.ceil(size * 1.25 * SC);
+      cv.width = w; cv.height = h;
+      c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
+      c.font = cssFont(font, size * SC); c.fillStyle = hex; c.textBaseline = 'alphabetic';
+      c.fillText(str, SC, size * 0.95 * SC);
+      i = images.length; imgKey.set(key, i);
+      images.push({ pw: w, ph: h, w: w / SC, h: h / SC, asc: size * 0.95, bin: atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]) });
+    }
+    const im = images[i];
+    ops.push(`q ${f2(im.w)} 0 0 ${f2(im.h)} ${f2(x - 1)} ${Y(yy - im.asc + im.h)} cm /Im${i} Do Q`);
+  }
+  const text = (x, yy, size, font, str, hex = '#171717') => {
+    str = String(str ?? ''); if (!str) return;
+    if (needsImg(str)) return textImg(x, yy, size, font, str, hex);
+    ops.push(`BT /${font} ${size} Tf ${rgbPdf(hex)} rg ${f2(x)} ${Y(yy)} Td ${pdfLit(str)} Tj ET`);
+  };
+  const textC = (cx, yy, size, font, str, hex) => text(cx - textW(str, size, font) / 2, yy, size, font, str, hex);
   const para = (x, yy, size, font, lines, hex, lh) => lines.forEach((l, i) => text(x, yy + i * lh, size, font, l, hex));
-  const newPage = () => { pages.push(ops.join('\n')); ops = []; y = M; footer(); };
-  const footer = () => text(M, PH - M + 8, 7, 'F1', 'Exported ' + dmy(todayISO()) + '  ·  ' + B.team + ' #' + B.number, '#8a8a8a');
+  const footer = () => text(M, PH - M + 8, 7, 'F1', fitStr(`Exported ${dmy(todayISO())}  ·  ${B.team} #${B.number}`, W, 7, 'F1'), '#8a8a8a');
+  const newPage = () => {
+    pages.push(ops.join('\n')); ops = []; y = M; footer();
+    text(M, y + 10, 9, 'F2', fitStr(sheetName(s) + '  (continued)', W, 9, 'F2'), '#525252'); y += 22;
+  };
+  const room = () => BOT - y;
   footer();
 
   // header: number, team, stripes
-  const num = String(B.number || '');
-  text(M + 2, y + 27, 30, 'F3', num, '#171717');                 // hard shadow
-  ops.push(`BT /F3 30 Tf 2 Tr 1.6 w 1 1 1 rg 0.09 0.09 0.09 RG ${M.toFixed(2)} ${Y(y + 25)} Td ${pdfLit(num)} Tj ET 0 Tr`);
-  const nx = M + textW(num, 30, true) + 14;
-  text(nx, y + 13, 15, 'F3', String(B.team || '').toUpperCase());
-  text(nx, y + 27, 9.5, 'F1', 'Setup sheet', '#737373');
-  const sk = 7, st = (x0, yy, w, h, hex) => { fill(hex); ops.push(`${(x0 + sk).toFixed(2)} ${Y(yy)} m ${(x0 + w + sk).toFixed(2)} ${Y(yy)} l ${(x0 + w).toFixed(2)} ${Y(yy + h)} l ${x0.toFixed(2)} ${Y(yy + h)} l h f`); };
+  const num = norm(B.number);
+  const numW = textW(num, 30, 'F3');
+  if (needsImg(num)) text(M, y + 25, 30, 'F3', num);
+  else {
+    text(M + 2, y + 27, 30, 'F3', num, '#171717');                 // hard shadow
+    ops.push(`BT /F3 30 Tf 2 Tr 1.6 w 1 1 1 rg 0.09 0.09 0.09 RG ${f2(M)} ${Y(y + 25)} Td ${pdfLit(num)} Tj ET 0 Tr`);
+  }
+  const nx = M + numW + 14, stripeX = PW - M - 100, teamMax = stripeX - nx - 6;
+  const team = norm(B.team).toUpperCase();
+  let tsz = 15;
+  while (tsz > 8 && textW(team, tsz, 'F3') > teamMax) tsz -= 0.5;
+  text(nx, y + 13, tsz, 'F3', fitStr(team, teamMax, tsz, 'F3'));
+  text(nx, y + 27, 9.5, 'F1', 'Setup sheet', '#6b6b6b');
+  const sk = 7, st = (x0, yy, w, h, hex) => { fill(hex); ops.push(`${f2(x0 + sk)} ${Y(yy)} m ${f2(x0 + w + sk)} ${Y(yy)} l ${f2(x0 + w)} ${Y(yy + h)} l ${f2(x0)} ${Y(yy + h)} l h f`); };
   st(PW - M - 86, y + 4, 70, 9, B.c1); st(PW - M - 96, y + 19, 82, 9, B.c2);
   y += 42;
 
-  // event details, three across
+  // event details, three across, up to two lines each
   const cw = W / 3;
-  D.head.forEach(([l, v], i) => {
-    const cx = M + (i % 3) * cw, cy = y + Math.floor(i / 3) * 26;
-    text(cx, cy + 8, 7, 'F1', l, '#737373');
-    text(cx, cy + 20, 10, 'F2', wrapText(v || '-', cw - 8, 10, true)[0], v ? '#171717' : '#b0b0b0');
-  });
-  y += 52;
+  for (let r = 0; r < 2; r++) {
+    const items = D.head.slice(r * 3, r * 3 + 3).map(([l, v]) => {
+      let lines = wrapText(v || '-', cw - 8, 10, 'F2');
+      if (lines.length > 2) lines = [lines[0], fitStr(lines[1] + '…', cw - 8, 10, 'F2')];
+      return { l, v, lines };
+    });
+    const rows = Math.max(...items.map(it => it.lines.length));
+    items.forEach((it, i) => {
+      const cx = M + i * cw;
+      text(cx, y + 8, 7, 'F1', it.l, '#6b6b6b');
+      para(cx, y + 20, 10, 'F2', it.lines, it.v ? '#171717' : '#b0b0b0', 12);
+    });
+    y += 14 + rows * 12;
+  }
+  y += 2;
   hline(M, M + W, y, '#d4d4d8', 0.8); y += 10;
 
-  // tables
-  const FS = 8.5, LH = 10, LW = 68;
-  function measure(rows, colW, centre) {
-    return rows.map(r => {
-      const label = wrapText(r[0], colW[0] - 8, 8, true);
-      const cells = r.slice(1).map((v, i) => wrapText(v, colW[i + 1] - 8, FS, false));
-      const n = Math.max(label.length, ...cells.map(c => c.length));
-      return { label, cells, h: Math.max(12.5, n * LH + 3) };
-    });
-  }
-  const gridH = (rows, colW) => 30 + measure(rows, colW).reduce((a, r) => a + r.h, 0);
-  function drawGrid(x, yy, title, heads, rows, colW, centre = true) {
-    const w = colW.reduce((a, b) => a + b, 0), mr = measure(rows, colW), xs = colW.map((_, i) => x + colW.slice(0, i).reduce((a, b) => a + b, 0));
-    rect(x, yy, 4, 11, B.c1);
-    text(x + 9, yy + 9.5, 10, 'F2', title);
-    let ty = yy + 16;
-    rect(x, ty, w, 14, '#f4f4f5');
-    heads.forEach((h, i) => { if (!h) return; centre ? textC(xs[i] + colW[i] / 2, ty + 10, 7.5, 'F2', h, '#525252') : text(xs[i] + 4, ty + 10, 7.5, 'F2', h, '#525252'); });
-    ty += 14;
-    mr.forEach((r, ri) => {
-      if (ri) hline(x, x + w, ty, '#e4e4e7');
-      para(x + 4, ty + 9, 8, 'F2', r.label, '#171717', LH);
-      r.cells.forEach((lines, ci) => {
-        const cx = xs[ci + 1], cwid = colW[ci + 1], left = !centre || lines.length > 1 || textW(lines[0], FS, false) > cwid - 8;
-        lines.forEach((l, li) => left ? text(cx + 4, ty + 9 + li * LH, FS, 'F1', l)
-                                      : textC(cx + cwid / 2, ty + 9 + li * LH, FS, 'F1', l));
-      });
-      ty += r.h;
-    });
-    box(x, yy + 16, w, ty - yy - 16, '#d4d4d8');
-    xs.slice(1).forEach(cx => ops.push(`${rgbPdf('#e4e4e7')} RG 0.5 w ${cx.toFixed(2)} ${Y(yy + 16)} m ${cx.toFixed(2)} ${Y(ty)} l S`));
-    return ty;
-  }
-  const byId = Object.fromEntries(D.sections.map(x => [x.id, x]));
-  const GAP = 14, half = (W - GAP) / 2, sw = (half - LW) / 4, HCOLS = [LW, sw, sw, sw, sw], HEADS = ['', ...SESS];
-  [['lf', 'rf'], ['lr', 'rr'], ['gen', 'mot']].forEach(([a, b]) => {
-    const h = Math.max(gridH(byId[a].rows, HCOLS), gridH(byId[b].rows, HCOLS));
-    if (y + h > BOT) newPage();
-    const e1 = drawGrid(M, y, byId[a].title, HEADS, byId[a].rows, HCOLS);
-    const e2 = drawGrid(M + half + GAP, y, byId[b].title, HEADS, byId[b].rows, HCOLS);
-    y = Math.max(e1, e2) + 10;
+  // tables: rows that don't fit carry on over the page, with the table heading repeated
+  const FS = 8.5, LH = 10, HDR = 30;
+  const rowH = n => Math.max(12.5, n * LH + 3);
+  const measure = (rows, colW) => rows.map(r => {
+    const label = wrapText(r.l, colW[0] - 8, 8, 'F2');
+    const cells = r.vals.map((v, i) => wrapText(v, colW[i + 1] - 8, FS, 'F1'));
+    return { label, cells, n: Math.max(label.length, ...cells.map(c => c.length)) };
   });
+  const gridHeight = (rows, colW) => HDR + measure(rows, colW).reduce((a, r) => a + rowH(r.n), 0);
+  function drawGrid(x, title, heads, rows, colW, centre = true) {
+    const w = colW.reduce((a, b) => a + b, 0), mr = measure(rows, colW);
+    const xs = colW.map((_, i) => x + colW.slice(0, i).reduce((a, b) => a + b, 0));
+    let segTop = y, first = true, firstRow = true;
+    const start = () => {
+      rect(x, y, 4, 11, B.c1);
+      text(x + 9, y + 9.5, 10, 'F2', first ? title : title + ' (continued)');
+      y += 16; segTop = y;
+      rect(x, y, w, 14, '#f4f4f5');
+      heads.forEach((h, i) => { if (!h) return; centre ? textC(xs[i] + colW[i] / 2, y + 10, 7.5, 'F2', h, '#525252') : text(xs[i] + 4, y + 10, 7.5, 'F2', h, '#525252'); });
+      y += 14; first = false; firstRow = true;
+    };
+    const close = () => { box(x, segTop, w, y - segTop, '#d4d4d8'); xs.slice(1).forEach(cx => vline(cx, segTop, y, '#e4e4e7')); };
+    const fresh = BOT - (M + 22) - HDR;                      // room for rows on a new page
+    if (room() < HDR + Math.min(rowH(mr[0].n), 3 * LH + 3)) newPage();
+    start();
+    mr.forEach(r => {
+      let from = 0;
+      while (from < r.n) {
+        const left = r.n - from;
+        let take;
+        if (rowH(left) <= room()) take = left;
+        else if (from === 0 && rowH(left) <= fresh) { close(); newPage(); start(); continue; }
+        else if (Math.floor((room() - 3) / LH) >= 2) take = Math.floor((room() - 3) / LH);
+        else { close(); newPage(); start(); continue; }
+        if (!firstRow) hline(x, x + w, y, '#e4e4e7');
+        para(x + 4, y + 9, 8, 'F2', r.label.slice(from, from + take), '#171717', LH);
+        r.cells.forEach((all, ci) => {
+          const lines = all.slice(from, from + take), cx = xs[ci + 1], cwid = colW[ci + 1];
+          const left2 = !centre || all.length > 1 || textW(all[0], FS, 'F1') > cwid - 8;
+          lines.forEach((l, li) => left2 ? text(cx + 4, y + 9 + li * LH, FS, 'F1', l) : textC(cx + cwid / 2, y + 9 + li * LH, FS, 'F1', l));
+        });
+        y += rowH(take); from += take; firstRow = false;
+        if (from < r.n) { close(); newPage(); start(); }
+      }
+    });
+    close();
+    return y;
+  }
+  // two tables side by side when they fit on one page, otherwise one after the other at full width
+  const byId = Object.fromEntries(D.sections.map(x => [x.id, x]));
+  const GAP = 14, half = (W - GAP) / 2, LW = 68, sw = (half - LW) / 4, HCOLS = [LW, sw, sw, sw, sw], HEADS = ['', ...SESS];
+  const FCOLS = [LW + 20, ...Array(4).fill((W - LW - 20) / 4)];
+  const fresh = BOT - (M + 22);
+  function pair(a, b) {
+    const h = Math.max(gridHeight(a.rows, HCOLS), gridHeight(b.rows, HCOLS));
+    if (h <= fresh) {
+      if (h > room()) newPage();
+      const y0 = y; drawGrid(M, a.title, HEADS, a.rows, HCOLS);
+      const ya = y; y = y0; drawGrid(M + half + GAP, b.title, HEADS, b.rows, HCOLS);
+      y = Math.max(ya, y) + 10;
+    } else {
+      drawGrid(M, a.title, HEADS, a.rows, FCOLS); y += 10;
+      drawGrid(M, b.title, HEADS, b.rows, FCOLS); y += 10;
+    }
+  }
+  pair(byId.lf, byId.rf); pair(byId.lr, byId.rr); pair(byId.gen, byId.mot);
 
-  // track dropdowns beside the notes
-  const isText = r => r[0] === 'Handling' || r[0] === 'Comments';
-  const surf = byId.trk.rows.filter(r => !isText(r));
-  const nl = wrapText(D.notes || '-', half - 16, 9, false), notesH = 16 + nl.length * 12 + 12;
-  if (y + Math.max(gridH(surf, HCOLS), notesH) > BOT) newPage();
-  const e1 = drawGrid(M, y, byId.trk.title, HEADS, surf, HCOLS);
-  const nx2 = M + half + GAP;
-  rect(nx2, y, 4, 11, B.c1); text(nx2 + 9, y + 9.5, 10, 'F2', 'Notes');
-  box(nx2, y + 16, half, nl.length * 12 + 12, '#d4d4d8');
-  para(nx2 + 8, y + 30, 9, 'F1', nl, D.notes ? '#171717' : '#b0b0b0', 12);
-  y = Math.max(e1, y + notesH) + 10;
+  // notes: a short note sits beside the track table; a long one runs full width and over pages
+  function notesBox(x, w, lines) {
+    let first = true, i = 0;
+    while (i < lines.length) {
+      if (room() < 16 + 12 + 2 * 12) newPage();
+      rect(x, y, 4, 11, B.c1); text(x + 9, y + 9.5, 10, 'F2', first ? 'Notes' : 'Notes (continued)'); y += 16;
+      const top = y, fit = Math.max(1, Math.floor((BOT - y - 12) / 12)), chunk = lines.slice(i, i + fit);
+      box(x, top, w, chunk.length * 12 + 12, '#d4d4d8');
+      para(x + 8, top + 14, 9, 'F1', chunk, D.notes.trim() ? '#171717' : '#b0b0b0', 12);
+      y = top + chunk.length * 12 + 12; i += chunk.length; first = false;
+      if (i < lines.length) newPage();
+    }
+  }
+  const surf = byId.trk.rows.filter(r => !r.text);
+  const nlHalf = wrapText(D.notes.trim() ? D.notes : '-', half - 16, 9, 'F1');
+  if (nlHalf.length <= 16) {
+    const h = Math.max(gridHeight(surf, HCOLS), 28 + nlHalf.length * 12);
+    if (h > room()) newPage();
+    const y0 = y; drawGrid(M, byId.trk.title, HEADS, surf, HCOLS);
+    const ya = y; y = y0; notesBox(M + half + GAP, half, nlHalf);
+    y = Math.max(ya, y) + 10;
+  } else {
+    if (gridHeight(surf, HCOLS) > room()) newPage();
+    drawGrid(M, byId.trk.title, HEADS, surf, HCOLS); y += 10;
+    notesBox(M, W, wrapText(D.notes, W - 16, 9, 'F1')); y += 10;
+  }
 
   // handling and comments get the full width, one row per session
-  const hand = byId.trk.rows.find(r => r[0] === 'Handling'), com = byId.trk.rows.find(r => r[0] === 'Comments');
-  const tRows = SESS.map((x, i) => [x, hand[i + 1], com[i + 1]]);
-  if (tRows.some(r => r[1] || r[2])) {
+  const hand = byId.trk.rows.find(r => r.k === 'handling'), com = byId.trk.rows.find(r => r.k === 'comments');
+  const tRows = SESS.map((x, i) => ({ l: x, vals: [hand.vals[i], com.vals[i]] }));
+  if (tRows.some(r => r.vals[0] || r.vals[1])) {
     const TC = [LW, 170, W - LW - 170];
-    if (y + gridH(tRows, TC) > BOT) newPage();
-    y = drawGrid(M, y, 'Handling and comments', ['', 'Handling', 'Comments'], tRows, TC, false) + 12;
+    drawGrid(M, 'Handling and comments', ['', 'Handling', 'Comments'], tRows, TC, false);
   }
   pages.push(ops.join('\n'));
 
   // assemble the file
   const objs = [];
-  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
-  const font = (base) => `<< /Type /Font /Subtype /Type1 /BaseFont /${base} /Encoding /WinAnsiEncoding >>`;
-  objs[3] = font('Helvetica'); objs[4] = font('Helvetica-Bold'); objs[5] = font('Helvetica-BoldOblique');
-  const kids = [];
-  pages.forEach((content, i) => {
-    const po = 6 + i * 2, co = po + 1; kids.push(po + ' 0 R');
-    objs[po] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${co} 0 R >>`;
-    objs[co] = `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  const add = str => { objs.push(str); return objs.length; };
+  const catN = add(''), pagesN = add('');
+  const font = base => `<< /Type /Font /Subtype /Type1 /BaseFont /${base} /Encoding /WinAnsiEncoding >>`;
+  const f1 = add(font('Helvetica')), f2n = add(font('Helvetica-Bold')), f3 = add(font('Helvetica-BoldOblique'));
+  const imgNums = images.map(im => add(`<< /Type /XObject /Subtype /Image /Width ${im.pw} /Height ${im.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bin.length} >>\nstream\n${im.bin}\nendstream`));
+  const xo = images.length ? ` /XObject << ${imgNums.map((n, i) => `/Im${i} ${n} 0 R`).join(' ')} >>` : '';
+  const kids = pages.map(content => {
+    const co = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+    return add(`<< /Type /Page /Parent ${pagesN} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2n} 0 R /F3 ${f3} 0 R >>${xo} >> /Contents ${co} 0 R >>`);
   });
-  objs[2] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
+  objs[catN - 1] = `<< /Type /Catalog /Pages ${pagesN} 0 R >>`;
+  objs[pagesN - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
   let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'; const offs = [];
-  for (let i = 1; i < objs.length; i++) { offs[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+  objs.forEach((o, i) => { offs[i] = out.length; out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
   const xref = out.length;
-  out += `xref\n0 ${objs.length}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
-  out += `trailer\n<< /Size ${objs.length} /Root 1 0 R /Info << /Title ${pdfLit(exportName(s, 'pdf').slice(0, -4))} /Producer (${APP_TITLE}) >> >>\nstartxref\n${xref}\n%%EOF`;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+  const title = exportName(s, 'pdf').slice(0, -4);
+  out += `trailer\n<< /Size ${objs.length + 1} /Root ${catN} 0 R /Info << /Title ${needsImg(title) ? '(Setup sheet)' : pdfLit(title)} /Producer ${pdfLit(APP_NAME)} >> >>\nstartxref\n${xref}\n%%EOF`;
   const bytes = new Uint8Array(out.length);
   for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 0xff;
   return new Blob([bytes], { type: 'application/pdf' });
@@ -1209,11 +1616,12 @@ function zipStore(files) {                       // files: [[name, string]] stor
     .forEach(([o, v, n]) => n === 4 ? e.setUint32(o, v, true) : e.setUint16(o, v, true));
   return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
-const xEsc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-  .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+// XML-safe text, inside Excel's 32,767 character cell limit
+const xEsc = t => clean(String(t ?? ''), 32767).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function buildXlsx(s) {
   const D = setupExportData(s), B = exportBrand(), rows = [], merges = [];
-  // styles: 0 plain, 1 bold label, 2 title, 3 section, 4 column head, 5 centred value, 6 wrapped text, 7 subtitle
+  // styles: 0 plain, 1 bold label, 2 title, 3 section, 4 column head, 5 centred text, 6 wrapped text, 7 subtitle,
+  //         8-10 numbers with 0/1/2 decimals, 11-13 the same with a + on positives
   const add = cells => rows.push(cells);
   add([[`${B.team}  #${B.number}`, 2]]); merges.push('A1:E1');
   add([['Setup sheet', 7]]);
@@ -1223,20 +1631,22 @@ function buildXlsx(s) {
     add([]);
     add([[sec.title, 3], ['', 3], ['', 3], ['', 3], ['', 3]]);
     add([['', 4], ...SESS.map(h => [h, 4])]);
-    sec.rows.forEach(r => add([[r[0], 1], ...r.slice(1).map(v => [v, 5])]));
+    sec.rows.forEach(r => add([[r.l, 1], ...r.vals.map(v => [v, 5, r.num])]));
   });
   add([]);
   add([['Notes', 3], ['', 3], ['', 3], ['', 3], ['', 3]]);
   add([[D.notes || '', 6]]); merges.push(`A${rows.length}:E${rows.length}`);
   const col = i => 'ABCDE'[i];
-  const isNum = v => /^[+-]?\d+(\.\d+)?$/.test(String(v).trim());
   const sheet = rows.map((cells, ri) => {
     const r = ri + 1;
-    const ht = cells.length && cells[0][1] === 6 && D.notes ? ` ht="${Math.min(400, 15 * Math.max(2, D.notes.split('\n').length + Math.ceil(D.notes.length / 90)))}" customHeight="1"` : '';
-    return `<row r="${r}"${ht}>` + cells.map(([v, st], ci) => {
-      const ref = col(ci) + r;
-      if (v === '' || v == null) return `<c r="${ref}" s="${st}"/>`;
-      if (isNum(v) && st === 5) return `<c r="${ref}" s="${String(v).trim()[0] !== '+' ? 5 : /\./.test(v) ? 9 : 8}"><v>${Number(v)}</v></c>`;   // +3 stays a number, shown as +3
+    const ht = cells.length && cells[0][1] === 6 && D.notes ? ` ht="${Math.min(409, 15 * Math.max(2, D.notes.split('\n').length + Math.ceil(D.notes.length / 90)))}" customHeight="1"` : '';
+    return `<row r="${r}"${ht}>` + cells.map(([v, st, num], ci) => {
+      const ref = col(ci) + r, t = String(v ?? '').trim();
+      if (!t) return `<c r="${ref}" s="${st}"/>`;
+      if (num && NUM_RE.test(t)) {                 // dropdown numbers stay numbers, shown exactly as picked
+        const dec = Math.min(2, (t.split('.')[1] || '').length);
+        return `<c r="${ref}" s="${(t[0] === '+' || t[0] === '-' ? 11 : 8) + dec}"><v>${Number(t)}</v></c>`;
+      }
       return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xEsc(v)}</t></is></c>`;
     }).join('') + '</row>';
   }).join('');
@@ -1245,15 +1655,16 @@ function buildXlsx(s) {
 <cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="5" width="16" customWidth="1"/></cols>
 <sheetData>${sheet}</sheetData><mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>
 <pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait"/></worksheet>`;
-  const c1 = B.c1.replace('#', '').toUpperCase();
+  const c1 = (HEX_RE.test(B.c1) ? B.c1 : '#171717').replace('#', '').toUpperCase();
+  const numXf = id => `<xf numFmtId="${id}" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<numFmts count="2"><numFmt numFmtId="164" formatCode="+0;-0;0"/><numFmt numFmtId="165" formatCode="+0.0#;-0.0#;0"/></numFmts>
-<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><i/><sz val="16"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font><font><sz val="10"/><color rgb="FF737373"/><name val="Calibri"/></font></fonts>
+<numFmts count="4"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="+0;-0;0"/><numFmt numFmtId="166" formatCode="+0.0;-0.0;0.0"/><numFmt numFmtId="167" formatCode="+0.00;-0.00;0.00"/></numFmts>
+<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><i/><sz val="16"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font><font><sz val="10"/><color rgb="FF6B6B6B"/><name val="Calibri"/></font></fonts>
 <fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4F4F5"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="medium"><color rgb="FF${c1}"/></bottom><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFE4E4E7"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="10">
+<cellXfs count="14">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1"/>
 <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
@@ -1262,8 +1673,7 @@ function buildXlsx(s) {
 <xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
-<xf numFmtId="164" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>
-<xf numFmtId="165" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>
+${numXf(1)}${numXf(164)}${numXf(2)}${numXf(165)}${numXf(166)}${numXf(167)}
 </cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   return zipStore([
     ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1295,79 +1705,153 @@ async function deliverFile(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast('Downloaded ' + name);
 }
+/* the export picker: Escape, Back, Cancel or a tap outside closes it; focus stays inside while open */
+let MODAL = null;
+function closeModal(restoreFocus = true) { if (MODAL) MODAL(restoreFocus); }
 function openExport(s) {
-  document.querySelector('.sheet-bg')?.remove();
+  closeModal(false);
   const bg = document.createElement('div');
   bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Export setup">
-    <h3>Export setup</h3><p class="note">${esc(sheetName(s))}</p>
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="exp-h">
+    <h3 id="exp-h">Export setup</h3><p class="note">${esc(sheetName(s))}</p>
     <button class="opt" data-fmt="pdf">${ICON.file}<span><b>PDF</b>Laid out like the paper sheet, ready to print or send</span></button>
-    <button class="opt" data-fmt="xlsx">${ICON.grid}<span><b>Excel</b>Spreadsheet with the numbers as numbers</span></button>
+    <button class="opt" data-fmt="xlsx">${ICON.grid}<span><b>Excel</b>Spreadsheet with the dropdown numbers as numbers</span></button>
     <button class="btn sec wide" data-fmt="">Cancel</button></div>`;
   document.body.appendChild(bg);
-  const close = () => bg.remove();
-  bg.onclick = e => { if (e.target === bg) close(); };
+  app.inert = true;
+  const keys = e => {
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...bg.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
+  };
+  document.addEventListener('keydown', keys, true);
+  MODAL = restoreFocus => {
+    MODAL = null; bg.remove(); app.inert = false;
+    document.removeEventListener('keydown', keys, true);
+    if (restoreFocus) document.getElementById('exp')?.focus();
+  };
+  bg.onclick = e => { if (e.target === bg) closeModal(); };
   bg.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => {
-    const f = b.dataset.fmt; close(); if (!f) return;
+    const f = b.dataset.fmt; closeModal(); if (!f) return;
     flush();
     try { deliverFile(f === 'pdf' ? buildPdf(s) : buildXlsx(s), exportName(s, f)); }
-    catch (e) { toast('Export failed: ' + e.message); }
+    catch (e) { try { console.error(e); } catch (_) {} toast('Export failed. Try again, and Backup if it keeps happening.'); }
   });
   bg.querySelector('.opt').focus();
 }
 
 
 /* ---------- light / dark ---------- */
-const MODE_KEY = 'ssu.mode';
-const isDark = () => document.documentElement.dataset.theme === 'dark';
+function isDark() { return document.documentElement.dataset.theme === 'dark'; }
 function setMode(m, remember) {
   document.documentElement.dataset.theme = m;
   if (remember) { try { localStorage.setItem(MODE_KEY, m); } catch (e) {} }
   document.querySelector('meta[name=theme-color]').content = m === 'dark' ? '#18181b' : '#ffffff';
   applyTheme();
-  if (!CUR) route();                     // redraw the header icon; an open sheet keeps its place
+  // just swap the button; nothing else redraws, so focus and scroll stay put
+  document.querySelectorAll('#mode').forEach(b => { b.innerHTML = isDark() ? ICON.sun : ICON.moon; b.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode'); });
 }
 document.addEventListener('click', e => { if (e.target.closest('#mode')) setMode(isDark() ? 'light' : 'dark', true); });
 // follow the phone's setting until the user picks one themselves
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
   let mine = null; try { mine = localStorage.getItem(MODE_KEY); } catch (_) {}
-  if (!mine) setMode(e.matches ? 'dark' : 'light', false);
+  if (mine !== 'dark' && mine !== 'light') setMode(e.matches ? 'dark' : 'light', false);
+});
+
+/* ---------- another tab (or the home-screen app and a browser tab) changed something ---------- */
+window.addEventListener('storage', e => {
+  if (e.storageArea !== localStorage) return;
+  if (e.key === STORE || e.key === null) {
+    DB = loadAll();
+    if (VIEW === 'editor' && CUR) {
+      const other = has(DB, CUR.id) ? DB[CUR.id] : null;
+      if (other && !dirty && other.updated > CUR.updated && !app.contains(document.activeElement)) { CUR = other; renderEditor(other, true); }
+      else if (other) DB[CUR.id] = CUR;
+    } else if (VIEW === 'list') route();
+  }
+  if (e.key === CAR_KEY || e.key === null) {
+    CAR = loadCar();
+    if (VIEW === 'car' && !headPend) carRedraw();
+  }
+  if (HAS_SETTINGS && (e.key === SET_KEY || e.key === null)) {
+    SET = loadSet(); applyTheme();
+    if (VIEW === 'list' || VIEW === 'car') route();
+  }
 });
 
 /* ---------- backup / restore ---------- */
 function backup() {
-  const blob = new Blob([JSON.stringify({ app: 'sprint-setup', version: 1, exported: new Date().toISOString(), sheets: DB, car: CAR, settings: SET }, null, 1)], { type: 'application/json' });
+  flush();
+  const data = { app: CONFIG.id, version: 2, exported: new Date().toISOString(), sheets: DB, car: CAR };
+  if (HAS_SETTINGS) data.settings = SET;
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  const who = (SET.saved && SET.team ? SET.team : APP_NAME).replace(/[^\p{L}\p{N} ._-]+/gu, '').trim() || APP_NAME;
+  const who = (HAS_SETTINGS && SET.saved && SET.team ? SET.team : APP_NAME).replace(/[^\p{L}\p{N} ._-]+/gu, '').replace(/^[\s.]+|[\s.]+$/g, '') || APP_NAME;
   a.download = who + ' backup ' + todayISO() + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+/* Check everything first, then save it all in one go. If the phone runs out of room part-way,
+   put everything back the way it was and say so; nothing half-restored. */
 function restore(file, kind) {
+  const notBackup = `That file isn't a backup from ${APP_NAME}.`;
+  if (file.size > 20e6) return alert(notBackup + ' It\'s far too big.');
   const r = new FileReader();
+  r.onerror = () => alert('Couldn\'t read that file. Try again.');
   r.onload = () => {
-    try {
-      const data = JSON.parse(r.result);
-      const incoming = data.sheets || data;
-      let added = 0, updated = 0;
-      for (const [id, s] of Object.entries(incoming)) {
-        if (!s || typeof s !== 'object' || !s.v) continue;
-        if (!DB[id]) { DB[id] = s; added++; }
-        else if ((s.updated || 0) > (DB[id].updated || 0)) { DB[id] = s; updated++; }
-      }
-      persist();
-      let carNote = '';
-      if (data.car && data.car.counts && (data.car.updated || 0) > (CAR.updated || 0)) {
-        CAR = data.car; localStorage.setItem(CAR_KEY, JSON.stringify(CAR)); carNote = ' Car tracker restored.';
-      }
-      if (data.settings && data.settings.saved && (!SET.saved || (data.settings.updated || 0) > (SET.updated || 0))) {
-        SET = Object.assign({}, DEFAULT_SET, data.settings);
-        localStorage.setItem(SET_KEY, JSON.stringify(SET)); applyTheme(); carNote += ' Team settings restored.';
-      }
-      alert(`Restore done: ${added} new, ${updated} updated. Newer copies on this phone were kept.${carNote}`);
-      renderList(kind || 'setup');
-    } catch (e) { alert('That file isn\'t a setup backup.'); }
+    let data;
+    try { data = JSON.parse(r.result); } catch (e) { return alert(notBackup); }
+    if (!isObj(data) || data.app !== CONFIG.id || !data.sheets || typeof data.sheets !== 'object') {
+      const other = isObj(data) && CONFIG.others[data.app];
+      return alert(other ? `That backup is from ${other}, not ${APP_NAME}. Nothing was changed.` : notBackup);
+    }
+    flush();
+    const next = canRead ? loadAll() : { ...DB };
+    let added = 0, updated = 0, kept = 0, skipped = 0;
+    for (const raw of Object.values(data.sheets)) {
+      const s = sanitizeSheet(raw);
+      if (!s) { skipped++; continue; }
+      delete s.fresh;
+      if (!has(next, s.id)) { next[s.id] = s; added++; }
+      else if (s.updated > next[s.id].updated) { next[s.id] = s; updated++; }
+      else kept++;
+    }
+    const writes = [[STORE, next]], notes = [];
+    const curCar = canRead ? loadCar() : CAR;
+    let newCar = null, newSet = null;
+    if (has(data, 'car')) {
+      const c = sanitizeCar(data.car);
+      if (!c) skipped++;
+      else if (c.updated > curCar.updated || (carPristine(curCar) && !carPristine(c))) { newCar = c; writes.push([CAR_KEY, c]); notes.push('Car tracker restored.'); }
+    }
+    if (HAS_SETTINGS && has(data, 'settings')) {
+      const x = sanitizeSettings(data.settings);
+      if (!x) skipped++;
+      else if (x.saved && (!SET.saved || x.updated > SET.updated)) { newSet = x; writes.push([SET_KEY, x]); notes.push('Team settings restored.'); }
+    }
+    const before = {};
+    writes.forEach(([k]) => { try { before[k] = localStorage.getItem(k); } catch (e) { before[k] = null; } });
+    for (const [k, v] of writes) {
+      if (writeKey(k, JSON.stringify(v)) || storeErr === 'blocked') continue;
+      writes.forEach(([kk]) => { try { before[kk] == null ? localStorage.removeItem(kk) : localStorage.setItem(kk, before[kk]); } catch (e) {} });
+      storeErr = null;
+      return alert('There isn\'t enough room on this phone to restore that backup, so nothing was changed. Delete sheets you don\'t need and try again.');
+    }
+    DB = next;
+    if (newCar) CAR = newCar;
+    if (newSet) { SET = newSet; applyTheme(); }
+    const parts = [];
+    if (added || updated) parts.push(`${added} new, ${updated} updated.`);
+    else if (!notes.length) parts.push('Nothing new in that backup.');
+    if (kept) parts.push(`${kept} already up to date on this phone.`);
+    parts.push(...notes);
+    if (skipped) parts.push(`${skipped} damaged item${skipped === 1 ? ' was' : 's were'} skipped.`);
+    if (storeErr === 'blocked') parts.push('This browser is blocking storage, so it only lasts until you close the page.');
+    alert('Restore done. ' + parts.join(' '));
+    try { renderList(kind || 'setup'); } catch (e) { renderCrash(e); }
   };
   r.readAsText(file);
 }
@@ -1379,7 +1863,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   let refreshed = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || refreshed) return;
-    refreshed = true; flush(); saveCar(); location.reload();
+    refreshed = true; flush(); flushSet(); location.reload();
   });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
