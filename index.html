@@ -160,6 +160,8 @@ select.cell:valid,input.cell:not(:placeholder-shown){background:var(--card);bord
 .boxes i.on{background:var(--t2);border-color:transparent}
 .iv.due .boxes i.on{background:var(--ac)}
 .btn.sm{flex:none;height:36px;padding:0 12px;font-size:14px;border-radius:8px}
+.iv-btns{flex:none;display:flex;gap:8px}
+.iv-btns [data-inc]{min-width:44px;padding:0 8px;font-variant-numeric:tabular-nums}
 .btn:disabled{opacity:.4;pointer-events:none}
 .btn.wide{width:100%;margin-top:12px}
 .chks{display:flex;flex-direction:column}
@@ -667,7 +669,8 @@ function renderCar(keepScroll) {
       <div class="iv-main"><div class="iv-name">${label}</div><div class="iv-st">${status}</div>
         <div class="boxes" style="grid-template-columns:repeat(${n},1fr)" aria-hidden="true">
           ${Array.from({ length: n }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</div></div>
-      <button class="btn sec sm" data-reset="${k}" ${v ? '' : 'disabled'}>Reset</button></div>`;
+      <div class="iv-btns"><button class="btn sec sm" data-inc="${k}" aria-label="Add a meeting to ${label}">+1</button>
+        <button class="btn sec sm" data-reset="${k}" ${v ? '' : 'disabled'}>Reset</button></div></div>`;
   }).join('');
 
   const checkRows = CHECKS.map(([k, label]) => `
@@ -689,6 +692,7 @@ function renderCar(keepScroll) {
           <p class="note">Meetings since each job was last done. Add a meeting after every race night, and reset a line once the job's done.</p>
           <button class="btn pri" id="addmeet">${ICON.plus}Add a meeting to all</button>
           <div class="ivs">${ivRows}</div>
+          <button class="btn sec wide" id="resetall" ${INTERVALS.some(([k]) => c.counts[k]) ? '' : 'disabled'}>Reset all</button>
         </div></section>
 
       <section class="card" id="sec-chk"><h2>Every meeting<span class="h2m">${doneCount} of ${CHECKS.length} done</span></h2>
@@ -727,6 +731,11 @@ function renderCar(keepScroll) {
   root.querySelector('#addmeet').onclick = () => carAction('Added a meeting to every counter', () => {
     INTERVALS.forEach(([k]) => { c.counts[k] = (c.counts[k] || 0) + 1; });
   });
+  root.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => {
+    const k = b.dataset.inc, label = INTERVALS.find(x => x[0] === k)[1];
+    carAction(`Added a meeting to ${label.toLowerCase()}`, () => { c.counts[k] = (c.counts[k] || 0) + 1; });
+  });
+  root.querySelector('#resetall').onclick = () => carAction('Reset every counter to 0', () => { c.counts = {}; });
   root.querySelectorAll('[data-reset]').forEach(b => b.onclick = () => {
     const k = b.dataset.reset, label = INTERVALS.find(x => x[0] === k)[1];
     carAction(`${label} reset to 0`, () => { c.counts[k] = 0; });
